@@ -307,8 +307,129 @@ td input:focus,td select:focus{box-shadow:none;background:transparent;outline:no
 .skinSwatch.active{border-color:var(--blue);color:var(--text);box-shadow:0 0 0 2px var(--blue) inset}
 .skinDot{width:20px;height:20px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 </style>
+<style id="pro-ui">/* ===== PRO UI ===== */
+:root{--bg:#f1f3ff;--bgBase:#eef0ff;--text:#10162f;--text2:#5b6587;--green:#12b886;--red:#f0446a;--orange:#ff9f43;
+--glass:rgba(255,255,255,.66);--glassBorder:rgba(255,255,255,.95);--sep:rgba(30,40,100,.09);--fill:rgba(70,90,180,.09);
+--shadow:0 22px 44px -18px rgba(50,60,150,.35),0 2px 6px rgba(50,60,150,.06);
+--tableHeadBg:rgba(91,108,255,.10);--tableRowBg:rgba(255,255,255,.6);--tableRowAlt:rgba(236,240,255,.75);
+--modalBg:rgba(255,255,255,.94);--dockBg:rgba(255,255,255,.74);--dockBorder:rgba(255,255,255,.95);--chipBg:rgba(255,255,255,.75);
+--insightBg:rgba(255,255,255,.6);--inputBg:rgba(255,255,255,.95);--inputBorder:rgba(90,100,170,.22);--a2:#b05cff;
+--grad:linear-gradient(135deg,var(--blue),var(--a2) 60%,#ff6ab0)}
+:root:not([data-skin]){--blue:#5b6cff;--blueDark:#4453e6;--glow:rgba(91,108,255,.55)}
+:root[data-theme=dark]{--bg:#070b1a;--bgBase:#070b1a;--text:#eef1ff;--text2:#9aa6c8;--green:#2ee6a6;--red:#ff6384;
+--glass:rgba(24,32,66,.6);--glassBorder:rgba(255,255,255,.09);--sep:rgba(255,255,255,.09);--fill:rgba(255,255,255,.07);
+--shadow:0 22px 44px -18px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.03) inset;
+--tableHeadBg:rgba(124,140,255,.14);--tableRowBg:rgba(255,255,255,.035);--tableRowAlt:rgba(255,255,255,.07);
+--modalBg:rgba(20,26,52,.94);--dockBg:rgba(18,24,50,.72);--dockBorder:rgba(255,255,255,.12);--chipBg:rgba(255,255,255,.08);
+--insightBg:rgba(255,255,255,.05);--inputBg:rgba(255,255,255,.07);--inputBorder:rgba(255,255,255,.16)}
+:root[data-theme=dark]:not([data-skin]){--blue:#7c8cff;--blueDark:#5b6cff;--glow:rgba(124,140,255,.6)}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.005em}
+body::before,:root[data-theme=dark] body::before{inset:-15%!important;opacity:1!important;filter:blur(34px) saturate(150%) hue-rotate(var(--hue))!important;animation:aurora 28s ease-in-out infinite alternate;
+background:radial-gradient(38% 32% at 14% 10%,rgba(124,140,255,.6),transparent 70%),radial-gradient(34% 30% at 90% 14%,rgba(255,120,200,.42),transparent 70%),radial-gradient(40% 34% at 86% 68%,rgba(60,210,255,.4),transparent 70%),radial-gradient(40% 38% at 8% 86%,rgba(255,176,90,.34),transparent 70%),var(--bgBase)!important}
+:root[data-theme=dark] body::before{opacity:.72!important}
+@keyframes aurora{from{transform:translate3d(-2%,-1%,0) rotate(0) scale(1)}to{transform:translate3d(3%,2%,0) rotate(6deg) scale(1.08)}}
+.app{padding:14px 14px 118px}
+.glass{border-radius:24px;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%)}
+.glass::before{opacity:.3}
+/* splash */
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bgBase);transition:opacity .6s,transform .6s}
+#splash.hide{opacity:0;transform:scale(1.06);pointer-events:none}
+#splash img{width:112px;height:112px;border-radius:50%;animation:pop .9s var(--spring),iconGlow 2.4s ease-in-out infinite}
+#splash b{font-size:22px;letter-spacing:.34em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash i{width:120px;height:4px;border-radius:4px;background:var(--fill);overflow:hidden;position:relative}
+#splash i::after{content:"";position:absolute;inset:0;width:45%;border-radius:4px;background:var(--grad);animation:load 1s ease-in-out infinite}
+@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(230%)}}
+@keyframes pop{from{opacity:0;transform:scale(.5) rotate(-12deg)}to{opacity:1;transform:none}}
+/* hero header */
+header.hero{display:block;padding:16px 16px 14px;margin-bottom:14px;border:1.5px solid transparent;border-radius:28px;
+background:linear-gradient(var(--glass),var(--glass)) padding-box,var(--grad) border-box;box-shadow:var(--shadow),0 0 40px -14px var(--glow)}
+.heroTop{display:flex;align-items:center;gap:14px}
+.heroTop .headerBadge{width:62px;height:62px}
+.heroText{flex:1;min-width:0}
+.greet{font-size:12.5px;font-weight:700;color:var(--text2);letter-spacing:.02em}
+.title{font-size:24px;font-weight:900;letter-spacing:.14em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin:1px 0}
+.clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text);opacity:.9}
+.chipsRow{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.syncBadge{margin:0;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.syncBadge.online{color:var(--green)}.syncBadge.offline{color:#c27a00}
+:root[data-theme=dark] .syncBadge.offline{color:#ffbf5e}
+/* product tiles */
+.prodTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.prodTabBtn{flex-direction:row;padding:9px 8px;border-radius:16px;font-size:13px;font-weight:700;background:var(--glass);border:1px solid var(--glassBorder);gap:7px;justify-content:flex-start;box-shadow:var(--shadow)}
+.prodTabBtn .iconBadge{width:28px;height:28px;min-width:28px;border-radius:10px;font-size:15px}
+.prodTabBtn.active{background:var(--grad);color:#fff;border-color:transparent;transform:translateY(-2px);box-shadow:0 14px 26px -10px var(--glow)}
+/* sections */
+.section{padding:14px;margin:12px 0}
+.section h2{font-size:16px;font-weight:800;margin-bottom:12px}
+.section h2::before{content:"";width:5px;height:18px;border-radius:5px;background:var(--grad);flex:none}
+.section p,.small{color:var(--text2)}
+/* tables */
+.prodTable,table{border-radius:16px;overflow:hidden;border-collapse:separate;border-spacing:0 3px}
+th,td{border:none;padding:3px 2px}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);padding:8px 2px;background:var(--tableHeadBg)}
+th:first-child,td:first-child{border-radius:12px 0 0 12px}th:last-child,td:last-child{border-radius:0 12px 12px 0}
+td{background:var(--tableRowBg);font-variant-numeric:tabular-nums;font-weight:600}
+td:first-child{font-size:12px;color:var(--text2);font-weight:800}
+td input{height:34px;font-size:15px;font-weight:700;text-align:center;border-radius:10px}
+td input:focus{background:var(--inputBg);box-shadow:0 0 0 2px var(--blue),0 6px 16px -6px var(--glow)}
+td.profitVal.pos{color:var(--green);font-weight:800}td.profitVal.neg{color:var(--red);font-weight:800}
+.addRowRow td{background:transparent!important}
+.addRowBtn,.removeRowBtn{border-radius:12px;padding:8px}
+.grpHeader td{background:var(--tableHeadBg)}
+/* cards */
+.cards,.totals{gap:10px}
+.card{padding:12px;min-height:66px;border-radius:20px;gap:10px}
+.card .iconBadge{width:38px;height:38px;min-width:38px;border-radius:13px;font-size:19px}
+.label{font-size:10.5px;letter-spacing:.07em}
+.value{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3px}
+.iconBadge{box-shadow:0 8px 16px -6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55)}
+/* buttons */
+button.primary{background:var(--grad);color:#fff;border:none;border-radius:14px;font-weight:800;box-shadow:0 12px 22px -10px var(--glow)}
+.saveBtn{background:linear-gradient(135deg,#12b886,#0ea5c6);border:none;border-radius:14px;box-shadow:0 12px 22px -10px rgba(18,184,134,.7)}
+.clearBtn{border-radius:14px;color:#b45f00;background:rgba(255,159,67,.14);border-color:rgba(255,159,67,.45)}
+:root[data-theme=dark] .clearBtn{color:#ffbf5e}
+.secondaryBtn{background:var(--fill);color:var(--blue);border:1px solid var(--sep);border-radius:12px;font-weight:700}
+.dangerBtn{border-radius:12px;font-weight:700;color:var(--red);background:rgba(240,68,106,.1);border-color:rgba(240,68,106,.35)}
+.filebtn,.themeOptBtn,.chip{box-shadow:none;background:var(--chipBg)}
+.themeOptBtn.active,.chip.chipActive,.skinSwatch.active{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 10px 20px -8px var(--glow)}
+.skinSwatch.active{box-shadow:0 0 0 2px var(--blue) inset;background:var(--chipBg);color:var(--text)}
+input,select{border-radius:10px}
+/* dock */
+.dock{bottom:16px;padding:9px 12px;border-radius:30px;gap:6px;background:var(--dockBg);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 24px 44px -14px rgba(20,30,90,.5),0 0 0 1px var(--dockBorder) inset}
+.dock button{padding:7px 14px;border-radius:20px;font-size:11.5px;font-weight:700;position:relative}
+.dock button.navActive{color:#fff;background:var(--grad);box-shadow:0 10px 20px -8px var(--glow)}
+.dock button.navActive .dockIcon{transform:translateY(-1px) scale(1.12)}
+.dock .dockIcon{font-size:19px;transition:transform .3s var(--spring)}
+.dock .dockHome{width:54px;height:54px;transform:translateY(-16px);border:2px solid transparent;background:linear-gradient(var(--dockBg),var(--dockBg)) padding-box,var(--grad) border-box}
+.dock .dockHome img{width:100%;height:100%;border-radius:50%}
+/* history */
+.hCard{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:10px;border-radius:20px;background:var(--tableRowBg);border:1px solid var(--sep);animation:cardIn .4s var(--ease) backwards}
+.hDate{width:58px;flex:none;text-align:center;padding:8px 0;border-radius:16px;background:var(--grad);color:#fff;box-shadow:0 10px 20px -10px var(--glow)}
+.hDate b{display:block;font-size:22px;font-weight:900;line-height:1}.hDate span{font-size:10px;font-weight:700;opacity:.9;text-transform:uppercase}
+.hInfo{flex:1;min-width:0}.hRow{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);font-weight:600}
+.hRow strong{color:var(--text);font-size:14.5px;font-variant-numeric:tabular-nums}.hMeta{font-size:11.5px;color:var(--text2);margin-top:3px}
+.hAct{display:flex;flex-direction:column;gap:6px}.hAct button{padding:6px 12px;font-size:12.5px}
+.search{max-width:none!important;width:100%;height:42px;border-radius:14px;padding:0 14px;font-size:15px;margin-bottom:12px;border:1px solid var(--inputBorder)}
+.empty{text-align:center;color:var(--text2);padding:26px 10px;font-weight:600}
+/* insights, charts */
+.insightCard{border-radius:18px;border-left:4px solid var(--blue)}
+.insightCard.good{border-left-color:var(--green)}.insightCard.warn{border-left-color:var(--red)}
+.bar,.prodBarFill,.wdBar{background:var(--grad)}.prodBarTrack,.wdBarTrack{height:10px;border-radius:8px}
+.goalWrap{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px;border-radius:20px;background:var(--tableRowBg);border:1px solid var(--sep)}
+.goalRow{display:flex;gap:8px}.goalRow input{max-width:none;flex:1;height:40px;padding:0 12px}.goalHint{color:var(--text2);font-weight:600;font-size:13px}
+/* modal */
+.modalOverlay{background:rgba(8,12,34,.5);backdrop-filter:blur(8px)}
+.modalBox{max-width:320px;border-radius:28px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.modalBtns .mbPrimary{color:var(--blue);font-weight:800}
+.saveToast{background:var(--grad);box-shadow:0 16px 30px -12px var(--glow);bottom:96px}
+.confetti{position:fixed;inset:0;z-index:300;pointer-events:none}
+.view.active{animation:viewIn .45s var(--ease)}
+@media(max-width:900px){.cards,.totals{grid-template-columns:repeat(2,1fr)}header.hero{position:relative}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
 </head>
 <body>
+<div id="splash"><img src="logo-badge.png" alt=""><b>STAR SHOP</b><i></i></div>
 <div id="modalOverlay" class="modalOverlay" style="display:none">
   <div class="modalBox glass">
     <div id="modalMsg" class="modalMsg"></div>
@@ -317,7 +438,7 @@ td input:focus,td select:focus{box-shadow:none;background:transparent;outline:no
 </div>
 <div id="saveToast" class="saveToast">✓ Saved</div>
 <div class="app">
-<header class="glass"><div><div class="title"><img src="icon-192.png" alt=""> STAR SHOP</div><div class="date">Working day: <input type="date" class="date" id="workDateInput" onchange="changeWorkDate(this.value)"></div><div id="syncBadge" class="syncBadge offline">📴 Local only</div> <span id="unsavedBadge" class="syncBadge unsaved" style="display:none">● Saving…</span> <span id="themeBadge" class="syncBadge themeBadge" onclick="cycleTheme()">☀️ Day</span> <span id="lockBadge" class="syncBadge lockBadge" style="display:none" onclick="toggleProfitLock()">🔒 Locked</span></div><img class="headerBadge" src="logo-badge.png" alt="Star Shampoo and Wasleen Factory"></header>
+<header class="glass hero"><div class="heroTop"><img class="headerBadge" src="logo-badge.png" alt="Star Shampoo and Wasleen Factory"><div class="heroText"><div class="greet" id="greet">Hello</div><div class="title">STAR SHOP</div><div class="date">Working day: <input type="date" class="date" id="workDateInput" onchange="changeWorkDate(this.value)"></div></div><div class="clock" id="clock"></div></div><div class="chipsRow"><div id="syncBadge" class="syncBadge offline">📴 Local only</div><span id="unsavedBadge" class="syncBadge unsaved" style="display:none">● Saving…</span><span id="themeBadge" class="syncBadge themeBadge" onclick="cycleTheme()">☀️ Day</span><span id="lockBadge" class="syncBadge lockBadge" style="display:none" onclick="toggleProfitLock()">🔒 Locked</span></div></header>
 <div class="dock">
 <button type="button" data-view="daily" onclick="show('daily')"><span class="dockIcon">🏠</span>Home</button>
 <button type="button" data-view="history" onclick="show('history')"><span class="dockIcon">🕘</span>History</button>
@@ -1517,4 +1638,53 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
   }
   window.addEventListener('scroll',()=>{ if(!ticking){ requestAnimationFrame(updateDock); ticking=true } },{passive:true});
 })();
-</script></body></html>
+</script><script id="pro-ui-js">(function(){try{
+const $=s=>document.querySelector(s);
+/* splash */
+const sp=$('#splash'),hide=()=>{if(sp){sp.classList.add('hide');setTimeout(()=>sp.remove(),700)}};
+addEventListener('load',()=>setTimeout(hide,800));setTimeout(hide,2800);
+/* greeting + clock */
+const tick=()=>{const d=new Date(),h=d.getHours(),g=h<5?'Working late 🌙':h<12?'Good morning ☀️':h<17?'Good afternoon 🌤️':h<21?'Good evening 🌆':'Good night 🌙';
+const a=$('#greet'),b=$('#clock');if(a)a.textContent=g;if(b)b.textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+tick();setInterval(tick,15000);
+/* haptics */
+document.addEventListener('click',e=>{if(e.target.closest('button,.chip,.dockHome,.syncBadge')&&navigator.vibrate)navigator.vibrate(8)},true);
+/* green / red profit cells */
+const paint=()=>document.querySelectorAll('td.profitVal').forEach(t=>{const v=parseFloat(t.textContent)||0;t.classList.toggle('pos',v>0);t.classList.toggle('neg',v<0)});
+const c0=window.calc;window.calc=function(){const r=c0.apply(this,arguments);paint();return r};paint();
+/* Enter = next box */
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches||!e.target.matches('td input'))return;
+const all=[...e.target.closest('tbody').querySelectorAll('input')],n=all[all.indexOf(e.target)+1];if(n){e.preventDefault();n.focus();n.select&&n.select()}});
+/* confetti when a day is saved */
+window.celebrate=function(){const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+const k=['#5b6cff','#ff6ab0','#12b886','#ffb020','#3cd2ff'];const p=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight*.72,vx:(Math.random()-.5)*17,vy:-Math.random()*18-5,s:5+Math.random()*6,c:k[Math.random()*5|0],r:Math.random()*6,v:(Math.random()-.5)*.4}));let t=0;
+(function f(){x.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.vy+=.45;q.x+=q.vx;q.y+=q.vy;q.r+=q.v;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/2,q.s,q.s*.6);x.restore()});++t<120?requestAnimationFrame(f):c.remove()})()};
+let inClose=false;const cd=window.closeDay,ah=window.addHistoryEntry;
+window.addHistoryEntry=function(){const r=ah.apply(this,arguments);if(inClose)setTimeout(window.celebrate,200);return r};
+window.closeDay=async function(){inClose=true;try{return await cd.apply(this,arguments)}finally{inClose=false}};
+/* history: cards + search */
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const filt=()=>{const q=($('#histSearch')||{value:''}).value.toLowerCase();document.querySelectorAll('#historyList .hCard').forEach(e=>e.style.display=e.textContent.toLowerCase().includes(q)||e.dataset.d.includes(q)?'':'none')};
+window.filterHistory=filt;
+window.renderHistory=function(){const h=[...state.history].reverse().map(d=>{const i=state.history.findIndex(x=>x.date===d.date),[y,m,dd]=(d.date||'').split('-'),s=d.summary||{};
+return`<div class="hCard" data-d="${d.date}"><div class="hDate"><b>${dd||'--'}</b><span>${M[+m-1]||''} ${y||''}</span></div><div class="hInfo"><div class="hRow"><span>Sales</span><strong>${money(s.totalSales)} AFN</strong></div><div class="hRow"><span>Profit</span><strong class="profitVal">${money(s.netProfit)} AFN</strong></div><div class="hMeta">${s.count} entries${d.imported?' · imported':''}</div></div><div class="hAct"><button type="button" class="secondaryBtn" onclick="detail(${i})">View</button><button type="button" class="dangerBtn" onclick="deleteHistoryDay(${i})">Delete</button></div></div>`}).join('');
+$('#historyList').innerHTML=h||'<div class="empty">📭 No saved days yet.<br>Save your first day and it appears here.</div>';filt()};
+const hs=$('#historyList');if(hs&&!$('#histSearch'))hs.insertAdjacentHTML('beforebegin','<input id="histSearch" class="search" placeholder="🔍 Search by date (e.g. 2026-09)" oninput="filterHistory()">');
+/* share a saved day */
+window.shareDay=async i=>{const d=state.history[i];if(!d)return;const s=d.summary||{},t=`⭐ STAR SHOP — ${d.date}\nSales: ${money(s.totalSales)} AFN\nProfit: ${money(s.netProfit)} AFN\nEntries: ${s.count}\nRent: ${money(d.rent||0)} · Expenses: ${money(d.expenses||0)}`;
+try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);flashToast('📋 Summary copied')}}catch(e){}};
+const d0=window.detail;window.detail=function(i){d0(i);const s=$('#detail .section');if(s)s.insertAdjacentHTML('beforeend',`<button type="button" class="primary small" style="margin-top:10px" onclick="shareDay(${i})">📤 Share summary</button>`)};
+/* daily goal ring */
+const GK='starshop_goal_v1',goal=()=>+localStorage.getItem(GK)||0;
+$('#settings').insertAdjacentHTML('afterbegin','<div class="section glass"><h2>🎯 Daily Sales Goal</h2><p>Set a target and watch the ring fill on the Stats page.</p><div class="goalRow"><input id="goalInput" type="number" placeholder="e.g. 5000"><button type="button" class="primary small" onclick="saveGoal()">Save Goal</button></div></div>');
+$('#goalInput').value=goal()||'';
+const an=$('#analytics .section');if(an)an.insertAdjacentHTML('beforeend','<div class="goalWrap" id="goalWrap"></div>');
+const ring=()=>{const el=$('#goalWrap');if(!el)return;const g=goal(),s=parseFloat(($('#totalSales')||{}).textContent)||0;
+if(!g){el.innerHTML='<div class="goalHint">🎯 Set a daily sales goal in More → Daily Sales Goal</div>';return}
+const p=Math.min(1,s/g),R=34,C=2*Math.PI*R;
+el.innerHTML=`<svg width="84" height="84" viewBox="0 0 84 84"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset="1" stop-color="#ff6ab0"/></linearGradient></defs><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(120,130,190,.2)" stroke-width="9"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${Math.round(p*100)}%</text></svg><div><b>Daily goal</b><div class="small">${money(s)} / ${money(g)} AFN</div></div>`};
+window.saveGoal=()=>{localStorage.setItem(GK,+$('#goalInput').value||0);ring();flashToast('🎯 Goal saved')};
+const ts=$('#totalSales');if(ts)new MutationObserver(ring).observe(ts,{childList:true,characterData:true,subtree:true});ring();
+}catch(err){console.warn('pro-ui',err)}})();
+</script>
+</body></html>
