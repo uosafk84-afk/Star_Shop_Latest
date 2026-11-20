@@ -14,8 +14,8 @@
 }catch(e){}})();</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#F2F2F7">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="app-icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="app-icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1694,7 +1694,7 @@ $('#goalInput').value=goal()||'';
 const an=$('#analytics .section');if(an)an.insertAdjacentHTML('beforeend','<div class="goalWrap" id="goalWrap"></div>');
 const FB={soap:'#ff5da2',wasleen:'#2ea8ff',shampoo:'#18c98a',surf:'#a066ff',other:'#8b93a7',farm:'#ffa31a'},PN={soap:'Soap',wasleen:'Wasleen',shampoo:'Shampoo',surf:'Surf',other:'Others',farm:'Farm'};
 const segs=()=>Object.keys(PN).map(k=>({k,n:PN[k],c:(typeof PROD_COLORS!=='undefined'&&PROD_COLORS[k])||FB[k],v:parseFloat((document.getElementById(k+'Sales')||{}).textContent)||0}));
-const svg=(sz,sw,g,list,sum,mini)=>{const R=(sz-sw)/2-2,C=2*Math.PI*R,m=sz/2,p=g?Math.min(1,sum/g):0;let off=0,arcs='',labels='';const fs=mini?5.2:7,lab=(s,o,l)=>{const nm=mini?s.n.slice(0,3):s.n;if(l-2<nm.length*fs*.62+4)return'';const a0=o/C*360-90,a1=(o+l-2)/C*360-90,th=(((a0+a1)/2+90)%360+360)%360,flip=th>90&&th<270,rr=flip?R+fs*.35:R-fs*.35,pt=(a,r)=>[m+r*Math.cos(a*Math.PI/180),m+r*Math.sin(a*Math.PI/180)],[x0,y0]=pt(flip?a1:a0,rr),[x1,y1]=pt(flip?a0:a1,rr),id='gp'+sz+s.k;
+const svg=(sz,sw,g,list,sum,mini)=>{const R=(sz-sw)/2-2,C=2*Math.PI*R,m=sz/2,p=g?Math.min(1,sum/g):0;let off=0,arcs='',labels='';const fs=mini?5.2:7,lab=(s,o,l)=>{const nm=s.n;if(l-2<nm.length*fs*.62+4)return'';const a0=o/C*360-90,a1=(o+l-2)/C*360-90,th=(((a0+a1)/2+90)%360+360)%360,flip=th>90&&th<270,rr=flip?R+fs*.35:R-fs*.35,pt=(a,r)=>[m+r*Math.cos(a*Math.PI/180),m+r*Math.sin(a*Math.PI/180)],[x0,y0]=pt(flip?a1:a0,rr),[x1,y1]=pt(flip?a0:a1,rr),id='gp'+sz+s.k;
 return`<path id="${id}" d="M${x0} ${y0}A${rr} ${rr} 0 ${a1-a0>180?1:0} ${flip?0:1} ${x1} ${y1}" fill="none"/><text font-size="${fs}" font-weight="800" fill="#fff" stroke="rgba(0,0,0,.3)" stroke-width=".5" paint-order="stroke" letter-spacing=".3"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${nm}</textPath></text>`};
 if(g)list.filter(s=>s.v>0).forEach(s=>{const l=Math.min(C-off,s.v/g*C);if(l<=0)return;const d=Math.max(0,l-2);arcs+=`<circle cx="${m}" cy="${m}" r="${R}" fill="none" stroke="${s.c}" stroke-width="${sw}" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" transform="rotate(-90 ${m} ${m})"/>`;labels+=lab(s,off,l);off+=l});
 const t=g?`<text x="${m}" y="${m+(mini?6:5)}" text-anchor="middle" font-size="${mini?18:28}" font-weight="900" fill="currentColor">${Math.round(p*100)}%</text>${mini?'':`<text x="${m}" y="${m+22}" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor" opacity=".55" letter-spacing="1.5">OF GOAL</text>`}`:`<text x="${m}" y="${m+4}" text-anchor="middle" font-size="${mini?10:12}" font-weight="800" fill="currentColor" opacity=".7">SET GOAL</text>`;
