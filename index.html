@@ -496,7 +496,7 @@ input,select{border-radius:10px}
 </div><p class="small">Rent is set once and deducted automatically every day from then on. Changing it only changes today onward — days already saved to History keep the rent that applied when they were closed.</p></div>
 </section>
 
-<section id="history" class="view"><div class="section glass"><h2>📚 Saved Days (unlimited)</h2><div id="historyList"></div></div><div id="detail"></div></section>
+<section id="history" class="view"><div class="section glass"><h2>📚 Saved Days (unlimited)</h2><div id="repeatBar"></div><div id="historyList"></div></div><div id="trashBox"></div><div id="detail"></div></section>
 
 <section id="analytics" class="view">
 <div class="section glass"><h2>🧾 Today's Snapshot</h2>
@@ -767,26 +767,99 @@ document.addEventListener('focusout',e=>{
   }
 });
 function setSyncBadge(text,cls){const el=document.getElementById('syncBadge');if(el){el.textContent=text;el.className='syncBadge '+cls}}
-/* Merge-only sync: only ever ADDS days to History. A date that already exists
-   locally is never replaced — if the incoming version genuinely differs, both
-   are kept (the incoming one saved under "<date> (from cloud)") rather than
-   picking a winner. This makes sync safe to apply at any time, even mid-race. */
-function mergeHistory(remoteHistory){
-  if(!Array.isArray(remoteHistory) || !remoteHistory.length) return {changed:false,addedDates:[]};
-  let changed=false,addedDates=[];
-  remoteHistory.forEach(rem=>{
-    if(!rem || !rem.date) return;
-    let localMatch=state.history.find(d=>d.date===rem.date);
-    if(!localMatch){ state.history.push(rem); changed=true; addedDates.push(rem.date); return; }
-    let same=JSON.stringify(localMatch.summary)===JSON.stringify(rem.summary) && Number(localMatch.expenses||0)===Number(rem.expenses||0) && Number(localMatch.rent||0)===Number(rem.rent||0);
-    if(same) return;
-    let backupDate=rem.date+' (from cloud)';
-    if(state.history.some(d=>d.date===backupDate)) return;
-    state.history.push({...rem,date:backupDate,conflictBackup:true});
-    changed=true;
+/* ===== Multi-device sync v2 =====
+   Every saved day is its own cloud document (shopData/h_<id>), so two devices can never
+   overwrite each other's whole history. Day id = "d_<date>" -> the same day on two devices is
+   the same record (no repeats). Removed days go to Trash (30 days, restorable, no manual delete). */
+const HP='h_',TRASH_MS=30*864e5;
+function baseDate(x){return String(x||'').replace(/\s*\(.*\)\s*$/,'')}
+function hashStr(x){let h=5381;for(let i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))|0;return (h>>>0).toString(36)}
+function sig(e){return hashStr(JSON.stringify([baseDate(e.date),e.summary,e.rows,e.expenses||0,e.rent||0]))}
+function normEntry(e){
+  if(!e||!e.date) return null;
+  if(!e.id) e.id=(e.date===baseDate(e.date))?'d_'+e.date:'l_'+hashStr(e.date+JSON.stringify(e.summary));
+  if(typeof e.updatedAt!=='number') e.updatedAt=(e.closedAt&&Date.parse(e.closedAt))||0;
+  return e;
+}
+function ensureSyncState(){
+  if(!Array.isArray(state.history)) state.history=[];
+  if(!Array.isArray(state.trash)) state.trash=[];
+  if(!state.tomb) state.tomb={};
+  state.history=state.history.map(normEntry).filter(Boolean);
+  state.trash=state.trash.map(normEntry).filter(Boolean);
+  const seen={};state.history=state.history.filter(e=>seen[e.id]?false:(seen[e.id]=1));
+  state.history.sort((a,b)=>a.date<b.date?-1:1);
+}
+function addToTrash(e,when){
+  const now=when||Date.now(),t={...e,id:'t_'+e.id+'_'+sig(e),trashedAt:e.trashedAt||now,updatedAt:now};
+  if(!state.trash.some(x=>x.id===t.id)){state.trash.push(t)} delete state.tomb[t.id];
+}
+function removeLive(e){state.history=state.history.filter(x=>x.id!==e.id);state.tomb[e.id]=Date.now()}
+function moveToTrash(e){addToTrash(e);removeLive(e)}
+function keepAsRepeat(e){
+  const c={...e,date:baseDate(e.date)+' (other device)'};c.id='l_'+hashStr(baseDate(e.date)+sig(e));
+  if(!state.history.some(x=>x.id===c.id) && !(state.tomb[c.id]>=e.updatedAt) && !removedIds[c.id]) state.history.push(c);
+}
+let remoteSeen={},removedIds={},syncReady=false;
+function upsertLive(rem){
+  const i=state.history.findIndex(x=>x.id===rem.id);
+  if(removedIds[rem.id]!==undefined && rem.updatedAt<=removedIds[rem.id]) return false;
+  if(state.tomb[rem.id]!==undefined && rem.updatedAt<=state.tomb[rem.id]) return false;
+  if(i<0){state.history.push(rem);return true}
+  const loc=state.history[i];
+  if(sig(loc)===sig(rem)){ if(rem.updatedAt>loc.updatedAt){state.history[i]=rem;return true} return false }
+  if(rem.updatedAt>loc.updatedAt||(rem.updatedAt===loc.updatedAt&&sig(rem)>sig(loc))){keepAsRepeat(loc);state.history[i]=rem}
+  else keepAsRepeat(rem);
+  return true;
+}
+function upsertTrash(rem){
+  if(state.trash.some(x=>x.id===rem.id)) return false;
+  if(state.tomb[rem.id]!==undefined||removedIds[rem.id]!==undefined) return false;
+  state.trash.push(rem);return true;
+}
+function purgeTrash(){
+  const now=Date.now();let n=0;
+  state.trash=state.trash.filter(t=>{
+    if(now-(t.trashedAt||t.updatedAt||now)>TRASH_MS){ n++; if(fbReady&&db&&syncReady) db.collection('shopData').doc(HP+t.id).delete().catch(()=>{}); return false }
+    return true;
   });
-  if(changed) state.history.sort((a,b)=>a.date<b.date?-1:1);
-  return {changed,addedDates};
+  return n>0;
+}
+function handleRemoteDoc(id,d){
+  if(id==='history'){ /* legacy single-document history: read-only source */
+    let ch=false;(d.history||[]).forEach(x=>{const e=normEntry(x);if(e&&upsertLive(e))ch=true});return ch;
+  }
+  if(id.indexOf(HP)!==0) return false;
+  remoteSeen[d.id]=d.updatedAt||0;
+  if(d.removed){ removedIds[d.id]=d.updatedAt||0;
+    const isT=d.id.indexOf('t_')===0,list=isT?state.trash:state.history,i=list.findIndex(x=>x.id===d.id);
+    if(i>=0&&list[i].updatedAt<=d.updatedAt){list.splice(i,1);return true} return false }
+  let e;try{e=normEntry(JSON.parse(d.data))}catch(x){return false}
+  if(!e) return false;
+  e.id=d.id;e.updatedAt=d.updatedAt||e.updatedAt||0;
+  return d.id.indexOf('t_')===0?upsertTrash(e):upsertLive(e);
+}
+function applySnapshot(snap){
+  let changed=false;const docs=[];
+  snap.docChanges().forEach(c=>{if(c.type!=='removed')docs.push(c.doc)});
+  docs.sort((a,b)=>(a.id==='history')-(b.id==='history')); /* new-format docs first, legacy last */
+  applyingRemote=true;
+  docs.forEach(doc=>{ if(handleRemoteDoc(doc.id,doc.data())) changed=true });
+  if(purgeTrash()) changed=true;
+  applyingRemote=false;
+  state.history.sort((a,b)=>a.date<b.date?-1:1);
+  syncReady=true;
+  if(changed){
+    storageSet(KEY,JSON.stringify(state));
+    refreshHistoryViews();
+  }
+  pushHistoryToCloud();
+  scheduleRepeatCheck();
+  setSyncBadge(snap.metadata.fromCache?'📴 Offline (will sync)':'☁️ Synced',snap.metadata.fromCache?'offline':'online');
+}
+function refreshHistoryViews(){
+  if(document.getElementById('history')?.classList.contains('active')) renderHistory();
+  if(document.getElementById('analytics')?.classList.contains('active')) renderAnalytics();
 }
 function waitForFirebase(){
   return new Promise(resolve=>{
@@ -819,24 +892,7 @@ async function initFirebaseSync(){
     try{ await db.enablePersistence({synchronizeTabs:true}); }catch(e){}
     fbReady=true;
     setSyncBadge(navigator.onLine?'☁️ Synced':'📴 Offline (will sync)','offline');
-    db.collection('shopData').doc('history').onSnapshot(snap=>{
-      if(snap.exists){
-        let incoming=snap.data();
-        applyingRemote=true;
-        let {changed,addedDates}=mergeHistory(incoming.history);
-        applyingRemote=false;
-        if(changed){
-          storageSet(KEY,JSON.stringify(state));
-          if(document.getElementById('history')?.classList.contains('active')) renderHistory();
-          if(document.getElementById('analytics')?.classList.contains('active')) renderAnalytics();
-          pushHistoryToCloud();
-          if(addedDates.includes(state.openDate) && hasData()){
-            appAlert(`Heads up: another device already saved "${state.openDate}" to History, but you still have this day open with unsaved entries here too.\n\nBoth are safe — nothing has been touched. When you're ready, press SAVE TO HISTORY here and your entries will be kept as a separate backup entry alongside the other device's version, so you can compare and clean up in History.`);
-          }
-        }
-      }
-      setSyncBadge(snap.metadata.fromCache?'📴 Offline (will sync)':'☁️ Synced',snap.metadata.fromCache?'offline':'online');
-    },()=>{setSyncBadge('⚠️ Sync error','offline')});
+    db.collection('shopData').onSnapshot(applySnapshot,()=>{setSyncBadge('⚠️ Sync error','offline')});
     db.collection('shopData').doc('settings').onSnapshot(snap=>{
       if(snap.exists && !unsaved){
         let incoming=snap.data();
@@ -851,15 +907,76 @@ async function initFirebaseSync(){
   }catch(e){setSyncBadge('📴 Local only','offline')}
 }
 function pushHistoryToCloud(){
-  if(fbReady && db && !applyingRemote){
-    db.collection('shopData').doc('history').set({history:state.history}).catch(()=>{});
-    db.collection('shopData').doc('settings').set(settings).catch(()=>{});
-  }
+  if(!(fbReady && db && !applyingRemote)) return;
+  db.collection('shopData').doc('settings').set(settings).catch(()=>{});
+  if(!syncReady) return; /* never write before the first cloud read, so nothing is overwritten */
+  const col=db.collection('shopData');
+  const put=(e)=>{ if(remoteSeen[e.id]!==undefined && e.updatedAt<=remoteSeen[e.id]) return;
+    remoteSeen[e.id]=e.updatedAt;
+    col.doc(HP+e.id).set({id:e.id,date:e.date,updatedAt:e.updatedAt,removed:false,data:JSON.stringify(e)}).catch(()=>{delete remoteSeen[e.id]}); };
+  state.history.forEach(put);state.trash.forEach(put);
+  Object.keys(state.tomb).forEach(id=>{ const t=state.tomb[id];
+    if(remoteSeen[id]!==undefined && t<=remoteSeen[id]) return;
+    remoteSeen[id]=t;removedIds[id]=t;
+    col.doc(HP+id).set({id,updatedAt:t,removed:true}).catch(()=>{delete remoteSeen[id]}); });
+}
+/* ----- repeated days: ask first, then move repeats to Trash ----- */
+function findRepeats(){
+  const g={};state.history.forEach(e=>{(g[baseDate(e.date)]=g[baseDate(e.date)]||[]).push(e)});
+  const rank=e=>[Number(e.summary?.totalSales)||0,Number(e.summary?.count)||0,e.updatedAt||0];
+  const better=(a,b)=>{const x=rank(a),y=rank(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return a.id<b.id};
+  return Object.keys(g).filter(k=>g[k].length>1).sort().map(k=>{
+    const l=g[k].slice().sort((a,b)=>better(a,b)?-1:1);return {date:k,keep:l[0],drop:l.slice(1)}});
+}
+let repeatTimer=null,lastAsked='';
+function scheduleRepeatCheck(){clearTimeout(repeatTimer);repeatTimer=setTimeout(()=>cleanRepeats(false),2500)}
+async function cleanRepeats(manual){
+  const reps=findRepeats();updateRepeatBar(reps);
+  if(!reps.length){ if(manual) await appAlert('No repeated days found. Every day is saved once.'); return }
+  const key=reps.map(r=>r.date+r.drop.map(d=>d.id).join()).join('|');
+  if(!manual && key===lastAsked) return;
+  const ov=document.getElementById('modalOverlay');
+  if(ov && ov.style.display==='flex'){ if(!manual) scheduleRepeatCheck(); return }
+  lastAsked=key;
+  const n=reps.reduce((a,r)=>a+r.drop.length,0);
+  const lines=reps.slice(0,8).map(r=>`• ${r.date}: keep the one with ${money(r.keep.summary?.totalSales)} AFN, remove ${r.drop.length} repeat(s)`).join('\n');
+  const ok=await appConfirm(`Found ${n} repeated day(s) in History:\n\n${lines}${reps.length>8?'\n• …and more':''}\n\nDelete the repeats now? They will be kept in Trash for 30 days in case you need them back.`);
+  if(!ok) return;
+  reps.forEach(r=>r.drop.forEach(d=>moveToTrash(d)));
+  await manualSave();refreshHistoryViews();updateRepeatBar([]);
+  flashToast('🧹 Repeats moved to Trash');
+}
+function updateRepeatBar(reps){
+  const el=document.getElementById('repeatBar');if(!el)return;
+  reps=reps||findRepeats();
+  el.innerHTML=reps.length?`<button type="button" class="secondaryBtn" onclick="cleanRepeats(true)">🧹 ${reps.reduce((a,r)=>a+r.drop.length,0)} repeated day(s) found — clean up</button>`:'';
+}
+/* ----- trash ----- */
+function renderTrash(){
+  const el=document.getElementById('trashBox');if(!el)return;
+  const now=Date.now();
+  const rows=[...state.trash].sort((a,b)=>(b.trashedAt||0)-(a.trashedAt||0)).map(t=>{
+    const left=Math.max(0,Math.ceil((TRASH_MS-(now-(t.trashedAt||now)))/864e5)),s=t.summary||{};
+    return `<div class="hCard"><div class="hInfo"><div class="hRow"><span>${baseDate(t.date)}</span><strong>${money(s.totalSales)} AFN</strong></div><div class="hMeta">Profit ${money(s.netProfit)} · ${left} day(s) left</div></div><div class="hAct"><button type="button" class="secondaryBtn" onclick="restoreFromTrash('${t.id}')">Restore</button></div></div>`}).join('');
+  el.innerHTML=`<div class="section glass"><h2>🗑️ Trash (${state.trash.length})</h2><div class="small">Removed days stay here for 30 days, then disappear automatically. They cannot be deleted by hand.</div>${rows||'<div class="empty">Trash is empty.</div>'}</div>`;
+}
+async function restoreFromTrash(id){
+  const t=state.trash.find(x=>x.id===id);if(!t)return;
+  const date=baseDate(t.date),liveId='d_'+date,cur=state.history.find(x=>x.id===liveId);
+  let msg=`Restore ${date} to History?`;
+  if(cur&&sig(cur)!==sig(t)) msg+=`\n\nHistory already has a saved ${date}. That version will be moved to Trash, nothing is lost.`;
+  if(!await appConfirm(msg))return;
+  if(cur){ if(sig(cur)!==sig(t)) addToTrash(cur); removeLive(cur) }
+  const e={...t};delete e.trashedAt;e.id=liveId;e.date=date;e.updatedAt=Date.now();
+  delete state.tomb[liveId];delete removedIds[liveId];
+  state.history.push(e);state.history.sort((a,b)=>a.date<b.date?-1:1);
+  state.trash=state.trash.filter(x=>x.id!==id);state.tomb[id]=Date.now();
+  await manualSave();refreshHistoryViews();
 }
 let settings={soap:0,surf:0,wasleen:57,sh10:5,sh6:8,rent:0};
 const DEFAULT_ROW_COUNTS={soap:40,wasleen:40,surf:40,other:20,farm:20,shampooA:20,shampooB:20};
 let state=blankState();
-function blankState(){return {openDate:today(),rows:emptyRows(),expenses:0,rent:0,history:[],rowCounts:{...DEFAULT_ROW_COUNTS}}}
+function blankState(){return {openDate:today(),rows:emptyRows(),expenses:0,rent:0,history:[],trash:[],tomb:{},rowCounts:{...DEFAULT_ROW_COUNTS}}}
 function emptyRows(){return {soap:{},wasleen:{},shampoo:{},surf:{},other:{},farm:{}}}
 function newRowId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function ensureRowCounts(){
@@ -973,6 +1090,7 @@ async function init(){
     if(sRaw) settings=JSON.parse(sRaw);
     if(stRaw) state=JSON.parse(stRaw);
   }catch(e){}
+  ensureSyncState();
   ensureRowCounts();
   render();
   applyLockUI();
@@ -1011,7 +1129,7 @@ async function changeWorkDate(v){
   if(!v || v===state.openDate){ document.getElementById('workDateInput').value=state.openDate; return; }
   const existing=state.history.find(d=>d.date===v);
   let msg=`Change the working day to ${v}?`;
-  if(existing) msg+=`\n\nNote: History already has a saved day for ${v}. If you SAVE TO HISTORY under this date, your older data for that date will be kept safely as a backup entry, not deleted.`;
+  if(existing) msg+=`\n\nNote: History already has a saved day for ${v}. If you SAVE TO HISTORY under this date, the older version is replaced and kept in Trash for 30 days.`;
   const ok=await appConfirm(msg);
   if(!ok){ document.getElementById('workDateInput').value=state.openDate; return; }
   state.openDate=v;
@@ -1116,7 +1234,7 @@ if(!hasData()){await appAlert('There are no sales to close.');return}
 calc();let sums=aggregate();
 const existing=state.history.find(d=>d.date===state.openDate);
 let msg=`${state.openDate}\nTotal Sales: ${money(sums.totalSales)} AFN\nTotal Profit after rent & expenses: ${money(sums.netProfit)} AFN\nSales entries: ${sums.count}\n\nSAVE this day to History?`;
-if(existing && (Number(existing.summary?.count)>0 || Number(existing.summary?.totalSales)>0)) msg+=`\n\n⚠️ History already has a saved day for ${state.openDate}. Your older data for that date will be kept as a backup entry, not deleted.`;
+if(existing && (Number(existing.summary?.count)>0 || Number(existing.summary?.totalSales)>0)) msg+=`\n\n⚠️ History already has a saved day for ${state.openDate}. The older version will be replaced, and kept in Trash for 30 days.`;
 let ok=await appConfirm(msg);if(!ok)return;
 addHistoryEntry({date:state.openDate,summary:sums,rows:state.rows,expenses:Number(state.expenses||0),rent:Number(state.rent||0),closedAt:new Date().toISOString()});
 render();
@@ -1137,22 +1255,12 @@ render();
 await manualSave();
 }
 function addHistoryEntry(entry){
-  let i=state.history.findIndex(d=>d.date===entry.date);
-  if(i>=0){
-    const old=state.history[i];
-    const oldHadData=old.summary && (Number(old.summary.count)>0 || Number(old.summary.totalSales)>0);
-    const sameData=JSON.stringify(old.summary)===JSON.stringify(entry.summary) && Number(old.expenses||0)===Number(entry.expenses||0) && Number(old.rent||0)===Number(entry.rent||0);
-    if(oldHadData && !sameData){
-      let backupDate=old.date+' (prev)',n=1;
-      while(state.history.some(d=>d.date===backupDate)){ n++; backupDate=old.date+' (prev '+n+')'; }
-      old.date=backupDate; old.conflictBackup=true;
-      state.history.push(entry);
-    } else {
-      state.history[i]=entry;
-    }
-  } else {
-    state.history.push(entry);
-  }
+  ensureSyncState();
+  entry.id='d_'+entry.date;entry.updatedAt=Date.now();
+  delete state.tomb[entry.id];delete removedIds[entry.id];
+  const i=state.history.findIndex(d=>d.id===entry.id);
+  if(i>=0){ if(sig(state.history[i])!==sig(entry)) addToTrash(state.history[i]); state.history[i]=entry }
+  else state.history.push(entry);
   state.history.sort((a,b)=>a.date<b.date?-1:1);
   markDirty();
 }
@@ -1169,9 +1277,9 @@ function renderHistory(){let h='';[...state.history].reverse().forEach((d)=>{let
 async function deleteHistoryDay(idx){
   let d=state.history[idx];
   if(!d) return;
-  let ok=await appConfirm(`Delete this saved day?\n\n${d.date}\nSales: ${money(d.summary.totalSales)} AFN   Profit: ${money(d.summary.netProfit)} AFN\n\nThis cannot be undone.`);
+  let ok=await appConfirm(`Delete this saved day?\n\n${d.date}\nSales: ${money(d.summary.totalSales)} AFN   Profit: ${money(d.summary.netProfit)} AFN\n\nIt will move to Trash and stay there for 30 days.`);
   if(!ok) return;
-  state.history.splice(idx,1);
+  moveToTrash(d);
   await manualSave();
   renderHistory();
   if(document.getElementById('analytics').classList.contains('active')) renderAnalytics();
@@ -1622,18 +1730,15 @@ function confirmImport(){
 }
 
 async function resetAllData(){
-  let ok=await appConfirm('This will permanently erase today\'s sheet AND every saved day in History — on this phone AND in the cloud, so it won\'t come back on any other device either.\n\nMake sure you already have a backup (Export Excel) of anything you want to keep.\n\nThis cannot be undone. Continue?');
+  let ok=await appConfirm('This will clear today\'s sheet and move every saved day in History to Trash, on all devices. Trash keeps them for 30 days and they can be restored.\n\nContinue?');
   if(!ok) return;
-  let ok2=await appConfirm('Are you absolutely sure? This is your last chance to cancel.\n\nType nothing needed — just confirm to permanently wipe all data.');
-  if(!ok2) return;
-  state={openDate:today(),rows:emptyRows(),expenses:0,rent:Number(settings.rent||0),history:[],rowCounts:{...DEFAULT_ROW_COUNTS}};
-  storageSet(KEY,JSON.stringify(state));
-  if(fbReady && db){
-    db.collection('shopData').doc('history').set({history:[]}).catch(()=>{});
-  }
+  [...state.history].forEach(e=>moveToTrash(e));
+  const t=state.trash,k=state.tomb;
+  state={openDate:today(),rows:emptyRows(),expenses:0,rent:Number(settings.rent||0),history:[],trash:t,tomb:k,rowCounts:{...DEFAULT_ROW_COUNTS}};
+  await manualSave();
   clearDirty();
   render();
-  await appAlert('All data has been wiped. You\'re starting fresh.');
+  await appAlert('Today\'s sheet is clear and all saved days are in Trash (30 days).');
 }
 if(document.readyState==='complete'){ init(); } else { window.addEventListener('load',init); }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
@@ -1683,6 +1788,7 @@ window.renderHistory=function(){const h=[...state.history].reverse().map(d=>{con
 return`<div class="hCard" data-d="${d.date}"><div class="hDate"><b>${dd||'--'}</b><span>${M[+m-1]||''} ${y||''}</span></div><div class="hInfo"><div class="hRow"><span>Sales</span><strong>${money(s.totalSales)} AFN</strong></div><div class="hRow"><span>Profit</span><strong class="profitVal">${money(s.netProfit)} AFN</strong></div><div class="hMeta">${s.count} entries${d.imported?' · imported':''}</div></div><div class="hAct"><button type="button" class="secondaryBtn" onclick="detail(${i})">View</button><button type="button" class="dangerBtn" onclick="deleteHistoryDay(${i})">Delete</button></div></div>`}).join('');
 $('#historyList').innerHTML=h||'<div class="empty">📭 No saved days yet.<br>Save your first day and it appears here.</div>';filt()};
 const hs=$('#historyList');if(hs&&!$('#histSearch'))hs.insertAdjacentHTML('beforebegin','<input id="histSearch" class="search" placeholder="🔍 Search by date (e.g. 2026-09)" oninput="filterHistory()">');
+{const rh0=window.renderHistory;window.renderHistory=function(){rh0();renderTrash();updateRepeatBar()}}
 /* share a saved day */
 window.shareDay=async i=>{const d=state.history[i];if(!d)return;const s=d.summary||{},t=`⭐ STAR SHOP — ${d.date}\nSales: ${money(s.totalSales)} AFN\nProfit: ${money(s.netProfit)} AFN\nEntries: ${s.count}\nRent: ${money(d.rent||0)} · Expenses: ${money(d.expenses||0)}`;
 try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);flashToast('📋 Summary copied')}}catch(e){}};
