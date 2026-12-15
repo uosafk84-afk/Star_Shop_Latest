@@ -1,4 +1,4 @@
-const CACHE = 'star-shop-v42';
+const CACHE = 'star-shop-v44';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon-192.png', './app-icon-180.png', './app-icon-192.png', './app-icon-512.png', './icon-512.png', './logo-badge.png',
   'https://cdnjs.cloudflare.com/ajax/libs/firebase/12.16.0/firebase-app-compat.js',
