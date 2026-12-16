@@ -923,36 +923,79 @@ function pushHistoryToCloud(){
     remoteSeen[id]=t;removedIds[id]=t;
     col.doc(HP+id).set({id,updatedAt:t,removed:true}).catch(er=>{delete remoteSeen[id];lastSyncError=(er&&er.code)||'write-failed'}); });
 }
-/* ----- repeated days: ask first, then move repeats to Trash ----- */
+/* ----- repeated days: different numbers on the same date -> move to a missing date (real data only) ----- */
+const rankE=e=>[Number(e.summary?.totalSales)||0,Number(e.summary?.count)||0,e.updatedAt||0];
+const betterE=(a,b)=>{const x=rankE(a),y=rankE(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return a.id<b.id};
+/* exact copies (same date, same numbers, same rows): the extra copy is junk -> Trash */
 function findRepeats(){
-  const g={};state.history.forEach(e=>{(g[baseDate(e.date)]=g[baseDate(e.date)]||[]).push(e)});
-  const rank=e=>[Number(e.summary?.totalSales)||0,Number(e.summary?.count)||0,e.updatedAt||0];
-  const better=(a,b)=>{const x=rank(a),y=rank(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return a.id<b.id};
+  const g={};state.history.forEach(e=>{const k=baseDate(e.date)+'|'+sig(e);(g[k]=g[k]||[]).push(e)});
   return Object.keys(g).filter(k=>g[k].length>1).sort().map(k=>{
-    const l=g[k].slice().sort((a,b)=>better(a,b)?-1:1);return {date:k,keep:l[0],drop:l.slice(1)}});
+    const l=g[k].slice().sort((a,b)=>betterE(a,b)?-1:1);return {date:baseDate(l[0].date),keep:l[0],drop:l.slice(1)}});
+}
+const DAY=864e5,isoD=ms=>new Date(ms).toISOString().slice(0,10),msD=d=>Date.parse(d.slice(0,10)+'T00:00:00Z');
+/* same date, different numbers: one stays, the others go to the nearest empty date. Looks in History AND Trash. */
+function planFill(){
+  const live=state.history.map(e=>({e,src:'h'})),tr=state.trash.map(e=>({e,src:'t'})),g={};
+  live.concat(tr).forEach(p=>{const k=baseDate(p.e.date).slice(0,10);(g[k]=g[k]||[]).push(p)});
+  const liveDates=new Set(live.map(p=>baseDate(p.e.date).slice(0,10)));
+  const movers=[];
+  Object.keys(g).sort().forEach(k=>{
+    const bySig={};g[k].forEach(p=>{const s=sig(p.e);if(!bySig[s]||(bySig[s].src==='t'&&p.src==='h'))bySig[s]=p});
+    const list=Object.values(bySig);if(list.length<2)return;
+    const pool=list.some(p=>p.src==='h')?list.filter(p=>p.src==='h'):list;
+    const keep=pool.slice().sort((a,b)=>betterE(a.e,b.e)?-1:1)[0];
+    list.forEach(p=>{if(p!==keep)movers.push({from:k,e:p.e,src:p.src})});
+  });
+  if(!movers.length||!liveDates.size) return {moves:[],left:movers};
+  const ds=[...liveDates].sort(),lo=msD(ds[0]),hi=Math.min(msD(ds[ds.length-1]),msD(today()));
+  const gaps=[];for(let t=lo;t<=hi;t+=DAY){const d=isoD(t);if(!liveDates.has(d))gaps.push(d)}
+  const used=new Set(),moves=[],left=[];
+  movers.sort((a,b)=>a.from<b.from?-1:1).forEach(m=>{
+    let best=null,bd=Infinity;
+    gaps.forEach(d=>{if(used.has(d))return;const df=Math.abs(msD(d)-msD(m.from));if(df<bd||(df===bd&&d<best)){bd=df;best=d}});
+    if(best){used.add(best);moves.push({...m,to:best})}else left.push(m);
+  });
+  return {moves,left};
+}
+function applyMove(m){
+  const e=m.e,ne={...e};delete ne.trashedAt;
+  ne.originalDate=e.originalDate||m.from;ne.date=m.to;ne.id='d_'+m.to;ne.updatedAt=Date.now();
+  if(m.src==='h') removeLive(e);
+  else{state.trash=state.trash.filter(x=>x.id!==e.id);state.tomb[e.id]=Date.now()}
+  delete state.tomb[ne.id];delete removedIds[ne.id];
+  state.history.push(ne);
 }
 let repeatTimer=null,lastAsked='';
 function scheduleRepeatCheck(){clearTimeout(repeatTimer);repeatTimer=setTimeout(()=>cleanRepeats(false),2500)}
 async function cleanRepeats(manual){
-  const reps=findRepeats();updateRepeatBar(reps);
-  if(!reps.length){ if(manual) await appAlert('No repeated days found. Every day is saved once.'); return }
-  const key=reps.map(r=>r.date+r.drop.map(d=>d.id).join()).join('|');
+  const reps=findRepeats(),plan=planFill();updateRepeatBar(reps,plan);
+  if(!reps.length&&!plan.moves.length&&!plan.left.length){ if(manual) await appAlert('No repeated days found. Every day is saved once.'); return }
+  if(!reps.length&&!plan.moves.length){ if(manual) await appAlert('Some dates have two different days, but there is no empty date left to move them to. Nothing was changed.'); return }
+  const key=reps.map(r=>r.date+r.drop.map(d=>d.id).join()).join('|')+'#'+plan.moves.map(m=>m.e.id+m.to).join();
   if(!manual && key===lastAsked) return;
   const ov=document.getElementById('modalOverlay');
   if(ov && ov.style.display==='flex'){ if(!manual) scheduleRepeatCheck(); return }
   lastAsked=key;
+  let msg='';
+  if(plan.moves.length){
+    const lines=plan.moves.slice(0,10).map(m=>`• ${m.from} (Sales ${money(m.e.summary?.totalSales)}, Profit ${money(m.e.summary?.netProfit)})${m.src==='t'?' [from Trash]':''}  →  ${m.to}`).join('\n');
+    msg+=`${plan.moves.length} date(s) have two different days. Move the extra day to an empty date:\n\n${lines}${plan.moves.length>10?'\n• …and more':''}\n\nNo numbers are changed, only the date.`;
+    if(plan.left.length) msg+=`\n${plan.left.length} more day(s) stay as they are: no empty date left.`;
+  }
   const n=reps.reduce((a,r)=>a+r.drop.length,0);
-  const lines=reps.slice(0,8).map(r=>`• ${r.date}: keep the one with ${money(r.keep.summary?.totalSales)} AFN, remove ${r.drop.length} repeat(s)`).join('\n');
-  const ok=await appConfirm(`Found ${n} repeated day(s) in History:\n\n${lines}${reps.length>8?'\n• …and more':''}\n\nDelete the repeats now? They will be kept in Trash for 30 days in case you need them back.`);
-  if(!ok) return;
-  reps.forEach(r=>r.drop.forEach(d=>moveToTrash(d)));
-  await manualSave();refreshHistoryViews();updateRepeatBar([]);
-  flashToast('🧹 Repeats moved to Trash');
+  if(n) msg+=(msg?'\n\n':'')+`${n} exact copy(ies) (same date, same numbers) will go to Trash for 30 days.`;
+  if(!await appConfirm(msg)) return;
+  plan.moves.forEach(applyMove);
+  reps.forEach(r=>r.drop.forEach(d=>{if(state.history.some(x=>x.id===d.id))moveToTrash(d)}));
+  state.history.sort((a,b)=>a.date<b.date?-1:1);
+  await manualSave();refreshHistoryViews();renderTrash();updateRepeatBar();
+  flashToast('📅 Days moved to empty dates');
 }
-function updateRepeatBar(reps){
+function updateRepeatBar(reps,plan){
   const el=document.getElementById('repeatBar');if(!el)return;
-  reps=reps||findRepeats();
-  el.innerHTML=reps.length?`<button type="button" class="secondaryBtn" onclick="cleanRepeats(true)">🧹 ${reps.reduce((a,r)=>a+r.drop.length,0)} repeated day(s) found — clean up</button>`:'';
+  reps=reps||findRepeats();plan=plan||planFill();
+  const n=reps.reduce((a,r)=>a+r.drop.length,0)+plan.moves.length;
+  el.innerHTML=n?`<button type="button" class="secondaryBtn" onclick="cleanRepeats(true)">📅 ${n} repeated day(s) found — fix</button>`:'';
 }
 
 /* ----- sync tools: Sync now + days file (works even with no cloud) ----- */
@@ -1827,7 +1870,7 @@ const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 const filt=()=>{const q=($('#histSearch')||{value:''}).value.toLowerCase();document.querySelectorAll('#historyList .hCard').forEach(e=>e.style.display=e.textContent.toLowerCase().includes(q)||e.dataset.d.includes(q)?'':'none')};
 window.filterHistory=filt;
 window.renderHistory=function(){const h=[...state.history].reverse().map(d=>{const i=state.history.findIndex(x=>x.date===d.date),[y,m,dd]=(d.date||'').split('-'),s=d.summary||{};
-return`<div class="hCard" data-d="${d.date}"><div class="hDate"><b>${dd||'--'}</b><span>${M[+m-1]||''} ${y||''}</span></div><div class="hInfo"><div class="hRow"><span>Sales</span><strong>${money(s.totalSales)} AFN</strong></div><div class="hRow"><span>Profit</span><strong class="profitVal">${money(s.netProfit)} AFN</strong></div><div class="hMeta">${s.count} entries${d.imported?' · imported':''}</div></div><div class="hAct"><button type="button" class="secondaryBtn" onclick="detail(${i})">View</button><button type="button" class="dangerBtn" onclick="deleteHistoryDay(${i})">Delete</button></div></div>`}).join('');
+return`<div class="hCard" data-d="${d.date}"><div class="hDate"><b>${dd||'--'}</b><span>${M[+m-1]||''} ${y||''}</span></div><div class="hInfo"><div class="hRow"><span>Sales</span><strong>${money(s.totalSales)} AFN</strong></div><div class="hRow"><span>Profit</span><strong class="profitVal">${money(s.netProfit)} AFN</strong></div><div class="hMeta">${s.count} entries${d.imported?' · imported':''}${d.originalDate?' · moved from '+d.originalDate:''}</div></div><div class="hAct"><button type="button" class="secondaryBtn" onclick="detail(${i})">View</button><button type="button" class="dangerBtn" onclick="deleteHistoryDay(${i})">Delete</button></div></div>`}).join('');
 $('#historyList').innerHTML=h||'<div class="empty">📭 No saved days yet.<br>Save your first day and it appears here.</div>';filt()};
 const hs=$('#historyList');if(hs&&!$('#histSearch'))hs.insertAdjacentHTML('beforebegin','<input id="histSearch" class="search" placeholder="🔍 Search by date (e.g. 2026-09)" oninput="filterHistory()">');
 {const rh0=window.renderHistory;window.renderHistory=function(){rh0();renderTrash();updateRepeatBar()}}
