@@ -440,6 +440,13 @@ input,select{border-radius:10px}
 .gLeg i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor}.gLeg b{font-variant-numeric:tabular-nums}.gLeg em{font-style:normal;color:var(--text2);text-align:right}
 @media(max-width:380px){.goalWrap{flex-direction:column;align-items:flex-start}}
 </style>
+<style id="pro-ui3">.editBar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;margin:-4px 0 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+.editBar b{color:var(--blue);white-space:nowrap}.editBar .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editBar em,.elRow em{font-style:normal;color:var(--text2);white-space:nowrap;font-size:11.5px}.editBar i{font-style:normal;color:var(--text2)}
+.editLog{margin:-6px 0 12px;padding:4px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--glassBorder);max-height:260px;overflow:auto}
+.elRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:12.5px;font-weight:600}.elRow+.elRow{border-top:1px solid var(--sep)}
+.qtyLine{font-weight:700;color:var(--text2)}
+</style>
 </head>
 <body>
 <div id="splash"><img src="logo-badge.png" alt=""><b>STAR SHOP</b><i></i></div>
@@ -486,8 +493,8 @@ input,select{border-radius:10px}
 
 <div class="section glass"><h2>💵 Daily Totals & Expenses</h2><div class="totals">
 <div class="card glass"><span class="iconBadge pink">🧼</span><div class="cardText"><div class="label">Soap Sales</div><div class="value" id="soapSales">0</div><div class="small profitVal" id="soapProfit">Profit 0</div></div></div>
-<div class="card glass"><span class="iconBadge blue">🫧</span><div class="cardText"><div class="label">Wasleen Sales</div><div class="value" id="wasleenSales">0</div><div class="small profitVal" id="wasleenProfit">Profit 0</div></div></div>
-<div class="card glass"><span class="iconBadge green">🧴</span><div class="cardText"><div class="label">Shampoo Sales</div><div class="value" id="shampooSales">0</div><div class="small profitVal" id="shampooProfit">Profit 0</div></div></div>
+<div class="card glass"><span class="iconBadge blue">🫧</span><div class="cardText"><div class="label">Wasleen Sales</div><div class="value" id="wasleenSales">0</div><div class="small profitVal" id="wasleenProfit">Profit 0</div><div class="small qtyLine" id="wasleenKg">0 kg</div></div></div>
+<div class="card glass"><span class="iconBadge green">🧴</span><div class="cardText"><div class="label">Shampoo Sales</div><div class="value" id="shampooSales">0</div><div class="small profitVal" id="shampooProfit">Profit 0</div><div class="small qtyLine" id="shampooLit">Table 1: 0 L · Table 2: 0 L</div></div></div>
 <div class="card glass"><span class="iconBadge purple">🧽</span><div class="cardText"><div class="label">Surf Sales</div><div class="value" id="surfSales">0</div><div class="small profitVal" id="surfProfit">Profit 0</div></div></div>
 <div class="card glass"><span class="iconBadge gray">📦</span><div class="cardText"><div class="label">Others Sales</div><div class="value" id="otherSales">0</div><div class="small profitVal" id="otherProfit">Profit 0</div></div></div>
 <div class="card glass"><span class="iconBadge orange">🌾</span><div class="cardText"><div class="label">Farm Sales</div><div class="value" id="farmSales">0</div><div class="small profitVal" id="farmProfit">Profit 0</div></div></div>
@@ -496,7 +503,7 @@ input,select{border-radius:10px}
 </div><p class="small">Rent is set once and deducted automatically every day from then on. Changing it only changes today onward — days already saved to History keep the rent that applied when they were closed.</p></div>
 </section>
 
-<section id="history" class="view"><div class="section glass"><h2>📚 Saved Days (unlimited)</h2><div id="trashBox"></div><div id="repeatBar"></div><div id="historyList"></div></div><div id="detail"></div></section>
+<section id="history" class="view"><div class="section glass"><h2>📚 Saved Days (unlimited)</h2><div id="historyList"></div></div><div id="detail"></div></section>
 
 <section id="analytics" class="view">
 <div class="section glass"><h2>🧾 Today's Snapshot</h2>
@@ -576,9 +583,6 @@ input,select{border-radius:10px}
 <div class="grid2"><div>Soap default A Price<input id="setSoap" type="number" step=".01"></div><div>Surf default A Price<input id="setSurf" type="number" step=".01"></div><div>Wasleen A Price / KG<input id="setWasleen" type="number" step=".01"></div><div>Shampoo first 20 A Price / L<input id="setSh10" type="number" step=".01" value="5"></div><div>Shampoo second 20 A Price / L<input id="setSh6" type="number" step=".01" value="8"></div></div><br><button type="button" class="primary" onclick="saveSettings()">Save Settings</button>
 <hr><p><b>Excel import:</b> click "Import Excel" above, pick your sheet, then match your columns (Date, Sales, Profit, per-product if you have them). You choose the mapping, so it works with your existing workbook exactly as it is. Imported days are added to History and included in Analytics.</p>
 <div id="importArea"></div>
-<hr><h2>🔄 Sync between phones</h2>
-<p>Press Sync now to send this phone's days to the cloud and see if the cloud accepts them. If it shows an error, use the file buttons: save the file on one phone, send it to the other (WhatsApp), and add it there. Nothing is replaced or deleted.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary small" onclick="syncNow()">🔄 Sync now</button><button type="button" class="secondaryBtn" onclick="saveDaysFile()">📤 Save days file</button><button type="button" class="secondaryBtn" onclick="document.getElementById('daysFileIn').click()">📥 Add days file</button><input id="daysFileIn" type="file" accept=".json,application/json" style="display:none" onchange="addDaysFile(this)"></div>
 <hr><h2>🗑️ Reset All Data</h2>
 <p>Wipes today's sheet and your entire saved History, on this device and in the cloud, and starts completely fresh. Only do this if you already have a backup of anything you want to keep — this cannot be undone.</p>
 <button type="button" class="dangerBtn" style="padding:11px 18px;font-size:16px" onclick="resetAllData()">Wipe All Data & Start Fresh</button>
@@ -770,99 +774,26 @@ document.addEventListener('focusout',e=>{
   }
 });
 function setSyncBadge(text,cls){const el=document.getElementById('syncBadge');if(el){el.textContent=text;el.className='syncBadge '+cls}}
-/* ===== Multi-device sync v2 =====
-   Every saved day is its own cloud document (shopData/h_<id>), so two devices can never
-   overwrite each other's whole history. Day id = "d_<date>" -> the same day on two devices is
-   the same record (no repeats). Removed days go to Trash (30 days, restorable, no manual delete). */
-const HP='h_',TRASH_MS=30*864e5;
-function baseDate(x){return String(x||'').replace(/\s*\(.*\)\s*$/,'')}
-function hashStr(x){let h=5381;for(let i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))|0;return (h>>>0).toString(36)}
-function sig(e){return hashStr(JSON.stringify([baseDate(e.date),e.summary,e.rows,e.expenses||0,e.rent||0]))}
-function normEntry(e){
-  if(!e||!e.date) return null;
-  if(!e.id) e.id=(e.date===baseDate(e.date))?'d_'+e.date:'l_'+hashStr(e.date+JSON.stringify(e.summary));
-  if(typeof e.updatedAt!=='number') e.updatedAt=(e.closedAt&&Date.parse(e.closedAt))||0;
-  return e;
-}
-function ensureSyncState(){
-  if(!Array.isArray(state.history)) state.history=[];
-  if(!Array.isArray(state.trash)) state.trash=[];
-  if(!state.tomb) state.tomb={};
-  state.history=state.history.map(normEntry).filter(Boolean);
-  state.trash=state.trash.map(normEntry).filter(Boolean);
-  const seen={};state.history=state.history.filter(e=>seen[e.id]?false:(seen[e.id]=1));
-  state.history.sort((a,b)=>a.date<b.date?-1:1);
-}
-function addToTrash(e,when){
-  const now=when||Date.now(),t={...e,id:'t_'+e.id+'_'+sig(e),trashedAt:e.trashedAt||now,updatedAt:now};
-  if(!state.trash.some(x=>x.id===t.id)){state.trash.push(t)} delete state.tomb[t.id];
-}
-function removeLive(e){state.history=state.history.filter(x=>x.id!==e.id);state.tomb[e.id]=Date.now()}
-function moveToTrash(e){addToTrash(e);removeLive(e)}
-function keepAsRepeat(e){
-  const c={...e,date:baseDate(e.date)+' (other device)'};c.id='l_'+hashStr(baseDate(e.date)+sig(e));
-  if(!state.history.some(x=>x.id===c.id) && !(state.tomb[c.id]>=e.updatedAt) && !removedIds[c.id]) state.history.push(c);
-}
-let remoteSeen={},removedIds={},syncReady=false,lastSyncError='',cloudDocs=0;
-function upsertLive(rem){
-  const i=state.history.findIndex(x=>x.id===rem.id);
-  if(removedIds[rem.id]!==undefined && rem.updatedAt<=removedIds[rem.id]) return false;
-  if(state.tomb[rem.id]!==undefined && rem.updatedAt<=state.tomb[rem.id]) return false;
-  if(i<0){state.history.push(rem);return true}
-  const loc=state.history[i];
-  if(sig(loc)===sig(rem)){ if(rem.updatedAt>loc.updatedAt){state.history[i]=rem;return true} return false }
-  if(rem.updatedAt>loc.updatedAt||(rem.updatedAt===loc.updatedAt&&sig(rem)>sig(loc))){keepAsRepeat(loc);state.history[i]=rem}
-  else keepAsRepeat(rem);
-  return true;
-}
-function upsertTrash(rem){
-  if(state.trash.some(x=>x.id===rem.id)) return false;
-  if(state.tomb[rem.id]!==undefined||removedIds[rem.id]!==undefined) return false;
-  state.trash.push(rem);return true;
-}
-function purgeTrash(){
-  const now=Date.now();let n=0;
-  state.trash=state.trash.filter(t=>{
-    if(now-(t.trashedAt||t.updatedAt||now)>TRASH_MS){ n++; if(fbReady&&db&&syncReady) db.collection('shopData').doc(HP+t.id).delete().catch(()=>{}); return false }
-    return true;
+/* Merge-only sync: only ever ADDS days to History. A date that already exists
+   locally is never replaced — if the incoming version genuinely differs, both
+   are kept (the incoming one saved under "<date> (from cloud)") rather than
+   picking a winner. This makes sync safe to apply at any time, even mid-race. */
+function mergeHistory(remoteHistory){
+  if(!Array.isArray(remoteHistory) || !remoteHistory.length) return {changed:false,addedDates:[]};
+  let changed=false,addedDates=[];
+  remoteHistory.forEach(rem=>{
+    if(!rem || !rem.date) return;
+    let localMatch=state.history.find(d=>d.date===rem.date);
+    if(!localMatch){ state.history.push(rem); changed=true; addedDates.push(rem.date); return; }
+    let same=JSON.stringify(localMatch.summary)===JSON.stringify(rem.summary) && Number(localMatch.expenses||0)===Number(rem.expenses||0) && Number(localMatch.rent||0)===Number(rem.rent||0);
+    if(same) return;
+    let backupDate=rem.date+' (from cloud)';
+    if(state.history.some(d=>d.date===backupDate)) return;
+    state.history.push({...rem,date:backupDate,conflictBackup:true});
+    changed=true;
   });
-  return n>0;
-}
-function handleRemoteDoc(id,d){
-  if(id==='history'){ /* legacy single-document history: read-only source */
-    let ch=false;(d.history||[]).forEach(x=>{const e=normEntry(x);if(e&&upsertLive(e))ch=true});return ch;
-  }
-  if(id.indexOf(HP)!==0) return false;
-  remoteSeen[d.id]=d.updatedAt||0;
-  if(d.removed){ removedIds[d.id]=d.updatedAt||0;
-    const isT=d.id.indexOf('t_')===0,list=isT?state.trash:state.history,i=list.findIndex(x=>x.id===d.id);
-    if(i>=0&&list[i].updatedAt<=d.updatedAt){list.splice(i,1);return true} return false }
-  let e;try{e=normEntry(JSON.parse(d.data))}catch(x){return false}
-  if(!e) return false;
-  e.id=d.id;e.updatedAt=d.updatedAt||e.updatedAt||0;
-  return d.id.indexOf('t_')===0?upsertTrash(e):upsertLive(e);
-}
-function applySnapshot(snap){
-  let changed=false;const docs=[];
-  snap.docChanges().forEach(c=>{if(c.type!=='removed')docs.push(c.doc)});
-  docs.sort((a,b)=>(a.id==='history')-(b.id==='history')); /* new-format docs first, legacy last */
-  applyingRemote=true;
-  docs.forEach(doc=>{ if(doc.id.indexOf(HP)===0) cloudDocs++; if(handleRemoteDoc(doc.id,doc.data())) changed=true });
-  if(purgeTrash()) changed=true;
-  applyingRemote=false;
-  state.history.sort((a,b)=>a.date<b.date?-1:1);
-  syncReady=true;
-  if(changed){
-    storageSet(KEY,JSON.stringify(state));
-    refreshHistoryViews();
-  }
-  pushHistoryToCloud();
-  scheduleRepeatCheck();
-  setSyncBadge(snap.metadata.fromCache?'📴 Offline (will sync)':'☁️ Synced',snap.metadata.fromCache?'offline':'online');
-}
-function refreshHistoryViews(){
-  if(document.getElementById('history')?.classList.contains('active')) renderHistory();
-  if(document.getElementById('analytics')?.classList.contains('active')) renderAnalytics();
+  if(changed) state.history.sort((a,b)=>a.date<b.date?-1:1);
+  return {changed,addedDates};
 }
 function waitForFirebase(){
   return new Promise(resolve=>{
@@ -895,7 +826,24 @@ async function initFirebaseSync(){
     try{ await db.enablePersistence({synchronizeTabs:true}); }catch(e){}
     fbReady=true;
     setSyncBadge(navigator.onLine?'☁️ Synced':'📴 Offline (will sync)','offline');
-    db.collection('shopData').onSnapshot(applySnapshot,err=>{lastSyncError=(err&&err.code)||'error';setSyncBadge('⚠️ Cloud blocked ('+lastSyncError+')','offline')});
+    db.collection('shopData').doc('history').onSnapshot(snap=>{
+      if(snap.exists){
+        let incoming=snap.data();
+        applyingRemote=true;
+        let {changed,addedDates}=mergeHistory(incoming.history);
+        applyingRemote=false;
+        if(changed){
+          storageSet(KEY,JSON.stringify(state));
+          if(document.getElementById('history')?.classList.contains('active')) renderHistory();
+          if(document.getElementById('analytics')?.classList.contains('active')) renderAnalytics();
+          pushHistoryToCloud();
+          if(addedDates.includes(state.openDate) && hasData()){
+            appAlert(`Heads up: another device already saved "${state.openDate}" to History, but you still have this day open with unsaved entries here too.\n\nBoth are safe — nothing has been touched. When you're ready, press SAVE TO HISTORY here and your entries will be kept as a separate backup entry alongside the other device's version, so you can compare and clean up in History.`);
+          }
+        }
+      }
+      setSyncBadge(snap.metadata.fromCache?'📴 Offline (will sync)':'☁️ Synced',snap.metadata.fromCache?'offline':'online');
+    },()=>{setSyncBadge('⚠️ Sync error','offline')});
     db.collection('shopData').doc('settings').onSnapshot(snap=>{
       if(snap.exists && !unsaved){
         let incoming=snap.data();
@@ -910,158 +858,15 @@ async function initFirebaseSync(){
   }catch(e){setSyncBadge('📴 Local only','offline')}
 }
 function pushHistoryToCloud(){
-  if(!(fbReady && db && !applyingRemote)) return;
-  db.collection('shopData').doc('settings').set(settings).catch(()=>{});
-  if(!syncReady) return; /* never write before the first cloud read, so nothing is overwritten */
-  const col=db.collection('shopData');
-  const put=(e)=>{ if(remoteSeen[e.id]!==undefined && e.updatedAt<=remoteSeen[e.id]) return;
-    remoteSeen[e.id]=e.updatedAt;
-    col.doc(HP+e.id).set({id:e.id,date:e.date,updatedAt:e.updatedAt,removed:false,data:JSON.stringify(e)}).catch(er=>{delete remoteSeen[e.id];lastSyncError=(er&&er.code)||'write-failed';setSyncBadge('⚠️ Cloud blocked ('+lastSyncError+')','offline')}); };
-  state.history.forEach(put);state.trash.forEach(put);
-  Object.keys(state.tomb).forEach(id=>{ const t=state.tomb[id];
-    if(remoteSeen[id]!==undefined && t<=remoteSeen[id]) return;
-    remoteSeen[id]=t;removedIds[id]=t;
-    col.doc(HP+id).set({id,updatedAt:t,removed:true}).catch(er=>{delete remoteSeen[id];lastSyncError=(er&&er.code)||'write-failed'}); });
-}
-/* ----- repeated days: different numbers on the same date -> move to a missing date (real data only) ----- */
-const rankE=e=>[Number(e.summary?.totalSales)||0,Number(e.summary?.count)||0,e.updatedAt||0];
-const betterE=(a,b)=>{const x=rankE(a),y=rankE(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return a.id<b.id};
-/* exact copies (same date, same numbers, same rows): the extra copy is junk -> Trash */
-function findRepeats(){
-  const g={};state.history.forEach(e=>{const k=baseDate(e.date)+'|'+sig(e);(g[k]=g[k]||[]).push(e)});
-  return Object.keys(g).filter(k=>g[k].length>1).sort().map(k=>{
-    const l=g[k].slice().sort((a,b)=>betterE(a,b)?-1:1);return {date:baseDate(l[0].date),keep:l[0],drop:l.slice(1)}});
-}
-const DAY=864e5,isoD=ms=>new Date(ms).toISOString().slice(0,10),msD=d=>Date.parse(d.slice(0,10)+'T00:00:00Z');
-/* same date, different numbers: one stays, the others go to the nearest empty date. Looks in History AND Trash. */
-function planFill(){
-  const live=state.history.map(e=>({e,src:'h'})),tr=state.trash.map(e=>({e,src:'t'})),g={};
-  live.concat(tr).forEach(p=>{const k=baseDate(p.e.date).slice(0,10);(g[k]=g[k]||[]).push(p)});
-  const liveDates=new Set(live.map(p=>baseDate(p.e.date).slice(0,10)));
-  const movers=[];
-  Object.keys(g).sort().forEach(k=>{
-    const bySig={};g[k].forEach(p=>{const s=sig(p.e);if(!bySig[s]||(bySig[s].src==='t'&&p.src==='h'))bySig[s]=p});
-    const list=Object.values(bySig);if(list.length<2)return;
-    const pool=list.some(p=>p.src==='h')?list.filter(p=>p.src==='h'):list;
-    const keep=pool.slice().sort((a,b)=>betterE(a.e,b.e)?-1:1)[0];
-    list.forEach(p=>{if(p!==keep)movers.push({from:k,e:p.e,src:p.src})});
-  });
-  if(!movers.length||!liveDates.size) return {moves:[],left:movers};
-  const ds=[...liveDates].sort(),lo=msD(ds[0]),hi=Math.min(msD(ds[ds.length-1]),msD(today()));
-  const gaps=[];for(let t=lo;t<=hi;t+=DAY){const d=isoD(t);if(!liveDates.has(d))gaps.push(d)}
-  const used=new Set(),moves=[],left=[];
-  movers.sort((a,b)=>a.from<b.from?-1:1).forEach(m=>{
-    let best=null,bd=Infinity;
-    gaps.forEach(d=>{if(used.has(d))return;const df=Math.abs(msD(d)-msD(m.from));if(df<bd||(df===bd&&d<best)){bd=df;best=d}});
-    if(best){used.add(best);moves.push({...m,to:best})}else left.push(m);
-  });
-  return {moves,left};
-}
-function applyMove(m){
-  const e=m.e,ne={...e};delete ne.trashedAt;
-  ne.originalDate=e.originalDate||m.from;ne.date=m.to;ne.id='d_'+m.to;ne.updatedAt=Date.now();
-  if(m.src==='h') removeLive(e);
-  else{state.trash=state.trash.filter(x=>x.id!==e.id);state.tomb[e.id]=Date.now()}
-  delete state.tomb[ne.id];delete removedIds[ne.id];
-  state.history.push(ne);
-}
-let repeatTimer=null,lastAsked='';
-function scheduleRepeatCheck(){clearTimeout(repeatTimer);repeatTimer=setTimeout(()=>cleanRepeats(false),2500)}
-async function cleanRepeats(manual){
-  const reps=findRepeats(),plan=planFill();updateRepeatBar(reps,plan);
-  if(!reps.length&&!plan.moves.length&&!plan.left.length){ if(manual) await appAlert('No repeated days found. Every day is saved once.'); return }
-  if(!reps.length&&!plan.moves.length){ if(manual) await appAlert('Some dates have two different days, but there is no empty date left to move them to. Nothing was changed.'); return }
-  const key=reps.map(r=>r.date+r.drop.map(d=>d.id).join()).join('|')+'#'+plan.moves.map(m=>m.e.id+m.to).join();
-  if(!manual && key===lastAsked) return;
-  const ov=document.getElementById('modalOverlay');
-  if(ov && ov.style.display==='flex'){ if(!manual) scheduleRepeatCheck(); return }
-  lastAsked=key;
-  let msg='';
-  if(plan.moves.length){
-    const lines=plan.moves.slice(0,10).map(m=>`• ${m.from} (Sales ${money(m.e.summary?.totalSales)}, Profit ${money(m.e.summary?.netProfit)})${m.src==='t'?' [from Trash]':''}  →  ${m.to}`).join('\n');
-    msg+=`${plan.moves.length} date(s) have two different days. Move the extra day to an empty date:\n\n${lines}${plan.moves.length>10?'\n• …and more':''}\n\nNo numbers are changed, only the date.`;
-    if(plan.left.length) msg+=`\n${plan.left.length} more day(s) stay as they are: no empty date left.`;
+  if(fbReady && db && !applyingRemote){
+    db.collection('shopData').doc('history').set({history:state.history}).catch(()=>{});
+    db.collection('shopData').doc('settings').set(settings).catch(()=>{});
   }
-  const n=reps.reduce((a,r)=>a+r.drop.length,0);
-  if(n) msg+=(msg?'\n\n':'')+`${n} exact copy(ies) (same date, same numbers) will go to Trash for 30 days.`;
-  if(!await appConfirm(msg)) return;
-  plan.moves.forEach(applyMove);
-  reps.forEach(r=>r.drop.forEach(d=>{if(state.history.some(x=>x.id===d.id))moveToTrash(d)}));
-  state.history.sort((a,b)=>a.date<b.date?-1:1);
-  await manualSave();refreshHistoryViews();renderTrash();updateRepeatBar();
-  flashToast('📅 Days moved to empty dates');
-}
-function updateRepeatBar(reps,plan){
-  const el=document.getElementById('repeatBar');if(!el)return;
-  reps=reps||findRepeats();plan=plan||planFill();
-  const n=reps.reduce((a,r)=>a+r.drop.length,0)+plan.moves.length;
-  el.innerHTML=n?`<button type="button" class="secondaryBtn" onclick="cleanRepeats(true)">📅 ${n} repeated day(s) found — fix</button>`:'';
-}
-
-/* ----- sync tools: Sync now + days file (works even with no cloud) ----- */
-async function syncNow(){
-  remoteSeen={};lastSyncError='';
-  if(!fbReady){await appAlert('Not connected to the cloud yet. Check the internet and try again.');return}
-  syncReady=true;pushHistoryToCloud();
-  await new Promise(r=>setTimeout(r,2500));
-  await appAlert(`Days on this phone: ${state.history.length}\nDays in Trash: ${state.trash.length}\nDays seen in cloud: ${cloudDocs}\n\n`+(lastSyncError?`⚠️ Cloud refused the data (${lastSyncError}). The Firebase rules must allow read and write on shopData. Use "Save days file" / "Add days file" below to combine phones meanwhile.`:'✓ No cloud error. If the other phone still lacks these days, open the app there online.'));
-  refreshHistoryViews();
-}
-function saveDaysFile(){
-  ensureSyncState();
-  const blob=new Blob([JSON.stringify({starshop:1,history:state.history,trash:state.trash})],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='star-shop-days-'+today()+'.json';
-  document.body.appendChild(a);a.click();a.remove();
-}
-function addDaysFile(inp){
-  const f=inp.files&&inp.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=async()=>{
-    try{
-      const d=JSON.parse(r.result);let n=0;
-      applyingRemote=true;
-      (d.history||[]).forEach(x=>{const e=normEntry(x);if(e&&upsertLive(e))n++});
-      (d.trash||[]).forEach(x=>{const e=normEntry(x);if(e&&upsertTrash(e))n++});
-      applyingRemote=false;
-      state.history.sort((a,b)=>a.date<b.date?-1:1);
-      await manualSave();refreshHistoryViews();
-      await appAlert(`Added ${n} day(s) from the file. Nothing on this phone was replaced or deleted.`);
-      scheduleRepeatCheck();
-    }catch(e){applyingRemote=false;await appAlert('That file could not be read.')}
-    inp.value='';
-  };
-  r.readAsText(f);
-}
-/* ----- trash ----- */
-let trashOpen=false;
-function toggleTrash(){trashOpen=!trashOpen;renderTrash()}
-function renderTrash(){
-  const el=document.getElementById('trashBox');if(!el)return;
-  const now=Date.now(),n=state.trash.length;
-  const icon=`<div style="display:flex;justify-content:flex-end"><button type="button" class="secondaryBtn" onclick="toggleTrash()" aria-label="Trash">🗑️ ${trashOpen?'Close':'Trash'}${n?' ('+n+')':''}</button></div>`;
-  if(!trashOpen){el.innerHTML=icon;return}
-  const rows=[...state.trash].sort((a,b)=>(b.trashedAt||0)-(a.trashedAt||0)).map(t=>{
-    const left=Math.max(0,Math.ceil((TRASH_MS-(now-(t.trashedAt||now)))/864e5)),s=t.summary||{};
-    return `<div class="hCard"><div class="hInfo"><div class="hRow"><span>${baseDate(t.date)}</span><strong>${money(s.totalSales)} AFN</strong></div><div class="hMeta">Profit ${money(s.netProfit)} · ${left} day(s) left</div></div><div class="hAct"><button type="button" class="secondaryBtn" onclick="restoreFromTrash('${t.id}')">Restore</button></div></div>`}).join('');
-  el.innerHTML=icon+`<div class="section glass"><h2>🗑️ Trash (${n})</h2><div class="small">Removed days stay here for 30 days, then disappear automatically. They cannot be deleted by hand.</div>${rows||'<div class="empty">Trash is empty.</div>'}</div>`;
-}
-async function restoreFromTrash(id){
-  const t=state.trash.find(x=>x.id===id);if(!t)return;
-  const date=baseDate(t.date),liveId='d_'+date,cur=state.history.find(x=>x.id===liveId);
-  let msg=`Restore ${date} to History?`;
-  if(cur&&sig(cur)!==sig(t)) msg+=`\n\nHistory already has a saved ${date}. That version will be moved to Trash, nothing is lost.`;
-  if(!await appConfirm(msg))return;
-  if(cur){ if(sig(cur)!==sig(t)) addToTrash(cur); removeLive(cur) }
-  const e={...t};delete e.trashedAt;e.id=liveId;e.date=date;e.updatedAt=Date.now();
-  delete state.tomb[liveId];delete removedIds[liveId];
-  state.history.push(e);state.history.sort((a,b)=>a.date<b.date?-1:1);
-  state.trash=state.trash.filter(x=>x.id!==id);state.tomb[id]=Date.now();
-  await manualSave();refreshHistoryViews();
 }
 let settings={soap:0,surf:0,wasleen:57,sh10:5,sh6:8,rent:0};
 const DEFAULT_ROW_COUNTS={soap:40,wasleen:40,surf:40,other:20,farm:20,shampooA:20,shampooB:20};
 let state=blankState();
-function blankState(){return {openDate:today(),rows:emptyRows(),expenses:0,rent:0,history:[],trash:[],tomb:{},rowCounts:{...DEFAULT_ROW_COUNTS}}}
+function blankState(){return {openDate:today(),rows:emptyRows(),expenses:0,rent:0,history:[],rowCounts:{...DEFAULT_ROW_COUNTS}}}
 function emptyRows(){return {soap:{},wasleen:{},shampoo:{},surf:{},other:{},farm:{}}}
 function newRowId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function ensureRowCounts(){
@@ -1175,7 +980,6 @@ async function init(){
     if(sRaw) settings=JSON.parse(sRaw);
     if(stRaw) state=JSON.parse(stRaw);
   }catch(e){}
-  ensureSyncState();
   ensureRowCounts();
   render();
   applyLockUI();
@@ -1214,7 +1018,7 @@ async function changeWorkDate(v){
   if(!v || v===state.openDate){ document.getElementById('workDateInput').value=state.openDate; return; }
   const existing=state.history.find(d=>d.date===v);
   let msg=`Change the working day to ${v}?`;
-  if(existing) msg+=`\n\nNote: History already has a saved day for ${v}. If you SAVE TO HISTORY under this date, the older version is replaced and kept in Trash for 30 days.`;
+  if(existing) msg+=`\n\nNote: History already has a saved day for ${v}. If you SAVE TO HISTORY under this date, your older data for that date will be kept safely as a backup entry, not deleted.`;
   const ok=await appConfirm(msg);
   if(!ok){ document.getElementById('workDateInput').value=state.openDate; return; }
   state.openDate=v;
@@ -1319,7 +1123,7 @@ if(!hasData()){await appAlert('There are no sales to close.');return}
 calc();let sums=aggregate();
 const existing=state.history.find(d=>d.date===state.openDate);
 let msg=`${state.openDate}\nTotal Sales: ${money(sums.totalSales)} AFN\nTotal Profit after rent & expenses: ${money(sums.netProfit)} AFN\nSales entries: ${sums.count}\n\nSAVE this day to History?`;
-if(existing && (Number(existing.summary?.count)>0 || Number(existing.summary?.totalSales)>0)) msg+=`\n\n⚠️ History already has a saved day for ${state.openDate}. The older version will be replaced, and kept in Trash for 30 days.`;
+if(existing && (Number(existing.summary?.count)>0 || Number(existing.summary?.totalSales)>0)) msg+=`\n\n⚠️ History already has a saved day for ${state.openDate}. Your older data for that date will be kept as a backup entry, not deleted.`;
 let ok=await appConfirm(msg);if(!ok)return;
 addHistoryEntry({date:state.openDate,summary:sums,rows:state.rows,expenses:Number(state.expenses||0),rent:Number(state.rent||0),closedAt:new Date().toISOString()});
 render();
@@ -1340,12 +1144,22 @@ render();
 await manualSave();
 }
 function addHistoryEntry(entry){
-  ensureSyncState();
-  entry.id='d_'+entry.date;entry.updatedAt=Date.now();
-  delete state.tomb[entry.id];delete removedIds[entry.id];
-  const i=state.history.findIndex(d=>d.id===entry.id);
-  if(i>=0){ if(sig(state.history[i])!==sig(entry)) addToTrash(state.history[i]); state.history[i]=entry }
-  else state.history.push(entry);
+  let i=state.history.findIndex(d=>d.date===entry.date);
+  if(i>=0){
+    const old=state.history[i];
+    const oldHadData=old.summary && (Number(old.summary.count)>0 || Number(old.summary.totalSales)>0);
+    const sameData=JSON.stringify(old.summary)===JSON.stringify(entry.summary) && Number(old.expenses||0)===Number(entry.expenses||0) && Number(old.rent||0)===Number(entry.rent||0);
+    if(oldHadData && !sameData){
+      let backupDate=old.date+' (prev)',n=1;
+      while(state.history.some(d=>d.date===backupDate)){ n++; backupDate=old.date+' (prev '+n+')'; }
+      old.date=backupDate; old.conflictBackup=true;
+      state.history.push(entry);
+    } else {
+      state.history[i]=entry;
+    }
+  } else {
+    state.history.push(entry);
+  }
   state.history.sort((a,b)=>a.date<b.date?-1:1);
   markDirty();
 }
@@ -1362,9 +1176,9 @@ function renderHistory(){let h='';[...state.history].reverse().forEach((d)=>{let
 async function deleteHistoryDay(idx){
   let d=state.history[idx];
   if(!d) return;
-  let ok=await appConfirm(`Delete this saved day?\n\n${d.date}\nSales: ${money(d.summary.totalSales)} AFN   Profit: ${money(d.summary.netProfit)} AFN\n\nIt will move to Trash and stay there for 30 days.`);
+  let ok=await appConfirm(`Delete this saved day?\n\n${d.date}\nSales: ${money(d.summary.totalSales)} AFN   Profit: ${money(d.summary.netProfit)} AFN\n\nThis cannot be undone.`);
   if(!ok) return;
-  moveToTrash(d);
+  state.history.splice(idx,1);
   await manualSave();
   renderHistory();
   if(document.getElementById('analytics').classList.contains('active')) renderAnalytics();
@@ -1815,15 +1629,18 @@ function confirmImport(){
 }
 
 async function resetAllData(){
-  let ok=await appConfirm('This will clear today\'s sheet and move every saved day in History to Trash, on all devices. Trash keeps them for 30 days and they can be restored.\n\nContinue?');
+  let ok=await appConfirm('This will permanently erase today\'s sheet AND every saved day in History — on this phone AND in the cloud, so it won\'t come back on any other device either.\n\nMake sure you already have a backup (Export Excel) of anything you want to keep.\n\nThis cannot be undone. Continue?');
   if(!ok) return;
-  [...state.history].forEach(e=>moveToTrash(e));
-  const t=state.trash,k=state.tomb;
-  state={openDate:today(),rows:emptyRows(),expenses:0,rent:Number(settings.rent||0),history:[],trash:t,tomb:k,rowCounts:{...DEFAULT_ROW_COUNTS}};
-  await manualSave();
+  let ok2=await appConfirm('Are you absolutely sure? This is your last chance to cancel.\n\nType nothing needed — just confirm to permanently wipe all data.');
+  if(!ok2) return;
+  state={openDate:today(),rows:emptyRows(),expenses:0,rent:Number(settings.rent||0),history:[],rowCounts:{...DEFAULT_ROW_COUNTS}};
+  storageSet(KEY,JSON.stringify(state));
+  if(fbReady && db){
+    db.collection('shopData').doc('history').set({history:[]}).catch(()=>{});
+  }
   clearDirty();
   render();
-  await appAlert('Today\'s sheet is clear and all saved days are in Trash (30 days).');
+  await appAlert('All data has been wiped. You\'re starting fresh.');
 }
 if(document.readyState==='complete'){ init(); } else { window.addEventListener('load',init); }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
@@ -1870,10 +1687,9 @@ const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 const filt=()=>{const q=($('#histSearch')||{value:''}).value.toLowerCase();document.querySelectorAll('#historyList .hCard').forEach(e=>e.style.display=e.textContent.toLowerCase().includes(q)||e.dataset.d.includes(q)?'':'none')};
 window.filterHistory=filt;
 window.renderHistory=function(){const h=[...state.history].reverse().map(d=>{const i=state.history.findIndex(x=>x.date===d.date),[y,m,dd]=(d.date||'').split('-'),s=d.summary||{};
-return`<div class="hCard" data-d="${d.date}"><div class="hDate"><b>${dd||'--'}</b><span>${M[+m-1]||''} ${y||''}</span></div><div class="hInfo"><div class="hRow"><span>Sales</span><strong>${money(s.totalSales)} AFN</strong></div><div class="hRow"><span>Profit</span><strong class="profitVal">${money(s.netProfit)} AFN</strong></div><div class="hMeta">${s.count} entries${d.imported?' · imported':''}${d.originalDate?' · moved from '+d.originalDate:''}</div></div><div class="hAct"><button type="button" class="secondaryBtn" onclick="detail(${i})">View</button><button type="button" class="dangerBtn" onclick="deleteHistoryDay(${i})">Delete</button></div></div>`}).join('');
+return`<div class="hCard" data-d="${d.date}"><div class="hDate"><b>${dd||'--'}</b><span>${M[+m-1]||''} ${y||''}</span></div><div class="hInfo"><div class="hRow"><span>Sales</span><strong>${money(s.totalSales)} AFN</strong></div><div class="hRow"><span>Profit</span><strong class="profitVal">${money(s.netProfit)} AFN</strong></div><div class="hMeta">${s.count} entries${d.imported?' · imported':''}</div></div><div class="hAct"><button type="button" class="secondaryBtn" onclick="detail(${i})">View</button><button type="button" class="dangerBtn" onclick="deleteHistoryDay(${i})">Delete</button></div></div>`}).join('');
 $('#historyList').innerHTML=h||'<div class="empty">📭 No saved days yet.<br>Save your first day and it appears here.</div>';filt()};
 const hs=$('#historyList');if(hs&&!$('#histSearch'))hs.insertAdjacentHTML('beforebegin','<input id="histSearch" class="search" placeholder="🔍 Search by date (e.g. 2026-09)" oninput="filterHistory()">');
-{const rh0=window.renderHistory;window.renderHistory=function(){rh0();renderTrash();updateRepeatBar()}}
 /* share a saved day */
 window.shareDay=async i=>{const d=state.history[i];if(!d)return;const s=d.summary||{},t=`⭐ STAR SHOP — ${d.date}\nSales: ${money(s.totalSales)} AFN\nProfit: ${money(s.netProfit)} AFN\nEntries: ${s.count}\nRent: ${money(d.rent||0)} · Expenses: ${money(d.expenses||0)}`;
 try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);flashToast('📋 Summary copied')}}catch(e){}};
@@ -1885,18 +1701,39 @@ $('#goalInput').value=goal()||'';
 const an=$('#analytics .section');if(an)an.insertAdjacentHTML('beforeend','<div class="goalWrap" id="goalWrap"></div>');
 const FB={soap:'#ff5da2',wasleen:'#2ea8ff',shampoo:'#18c98a',surf:'#a066ff',other:'#8b93a7',farm:'#ffa31a'},PN={soap:'Soap',wasleen:'Wasleen',shampoo:'Shampoo',surf:'Surf',other:'Others',farm:'Farm'};
 const segs=()=>Object.keys(PN).map(k=>({k,n:PN[k],c:(typeof PROD_COLORS!=='undefined'&&PROD_COLORS[k])||FB[k],v:parseFloat((document.getElementById(k+'Sales')||{}).textContent)||0}));
-const svg=(sz,sw,g,list,sum,mini)=>{const R=(sz-sw)/2-2,C=2*Math.PI*R,m=sz/2,p=g?Math.min(1,sum/g):0;let off=0,arcs='',labels='';const fs=mini?5.2:7,lab=(s,o,l)=>{const nm=s.n;if(l-2<nm.length*fs*.62+4)return'';const a0=o/C*360-90,a1=(o+l-2)/C*360-90,th=(((a0+a1)/2+90)%360+360)%360,flip=th>90&&th<270,rr=flip?R+fs*.35:R-fs*.35,pt=(a,r)=>[m+r*Math.cos(a*Math.PI/180),m+r*Math.sin(a*Math.PI/180)],[x0,y0]=pt(flip?a1:a0,rr),[x1,y1]=pt(flip?a0:a1,rr),id='gp'+sz+s.k;
+const ovr=(p,R,sw,m,mini)=>{if(!(p>1))return'';const ex=p-1,fr=ex%1===0?1:ex%1,r2=R-sw/2-(mini?4:5),C2=2*Math.PI*r2;return`<circle cx="${m}" cy="${m}" r="${r2}" fill="none" stroke="#f2a900" stroke-width="${mini?3:4}" stroke-linecap="round" stroke-dasharray="${C2*fr} ${C2}" transform="rotate(-90 ${m} ${m})"/>`};
+const svg=(sz,sw,g,list,sum,mini)=>{const R=(sz-sw)/2-2,C=2*Math.PI*R,m=sz/2,p=g?sum/g:0,kk=g?(sum>g?C/sum:C/g):0;let off=0,arcs='',labels='';const fs=mini?5.2:7,lab=(s,o,l)=>{const nm=s.n;if(l-2<nm.length*fs*.62+4)return'';const a0=o/C*360-90,a1=(o+l-2)/C*360-90,th=(((a0+a1)/2+90)%360+360)%360,flip=th>90&&th<270,rr=flip?R+fs*.35:R-fs*.35,pt=(a,r)=>[m+r*Math.cos(a*Math.PI/180),m+r*Math.sin(a*Math.PI/180)],[x0,y0]=pt(flip?a1:a0,rr),[x1,y1]=pt(flip?a0:a1,rr),id='gp'+sz+s.k;
 return`<path id="${id}" d="M${x0} ${y0}A${rr} ${rr} 0 ${a1-a0>180?1:0} ${flip?0:1} ${x1} ${y1}" fill="none"/><text font-size="${fs}" font-weight="800" fill="#fff" stroke="rgba(0,0,0,.3)" stroke-width=".5" paint-order="stroke" letter-spacing=".3"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${nm}</textPath></text>`};
-if(g)list.filter(s=>s.v>0).forEach(s=>{const l=Math.min(C-off,s.v/g*C);if(l<=0)return;const d=Math.max(0,l-2);arcs+=`<circle cx="${m}" cy="${m}" r="${R}" fill="none" stroke="${s.c}" stroke-width="${sw}" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" transform="rotate(-90 ${m} ${m})"/>`;labels+=lab(s,off,l);off+=l});
-const t=g?`<text x="${m}" y="${m+(mini?6:5)}" text-anchor="middle" font-size="${mini?18:28}" font-weight="900" fill="currentColor">${Math.round(p*100)}%</text>${mini?'':`<text x="${m}" y="${m+22}" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor" opacity=".55" letter-spacing="1.5">OF GOAL</text>`}`:`<text x="${m}" y="${m+4}" text-anchor="middle" font-size="${mini?10:12}" font-weight="800" fill="currentColor" opacity=".7">SET GOAL</text>`;
-return`<svg class="gring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${m}" cy="${m}" r="${R}" fill="none" stroke="rgba(120,130,190,.18)" stroke-width="${sw}" ${g?'':'stroke-dasharray="4 6"'}/>${arcs}${labels}${t}</svg>`};
+if(g)list.filter(s=>s.v>0).forEach(s=>{const l=Math.min(C-off,s.v*kk);if(l<=0)return;const d=Math.max(0,l-2);arcs+=`<circle cx="${m}" cy="${m}" r="${R}" fill="none" stroke="${s.c}" stroke-width="${sw}" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" transform="rotate(-90 ${m} ${m})"/>`;labels+=lab(s,off,l);off+=l});
+const t=g?`<text x="${m}" y="${m+(mini?6:5)}" text-anchor="middle" font-size="${mini?(p>=.995?14:18):(p>=.995?24:28)}" font-weight="900" fill="currentColor">${Math.round(p*100)}%</text>${mini?'':`<text x="${m}" y="${m+22}" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor" opacity=".55" letter-spacing="1.5">${p>1?'ABOVE GOAL':'OF GOAL'}</text>`}`:`<text x="${m}" y="${m+4}" text-anchor="middle" font-size="${mini?10:12}" font-weight="800" fill="currentColor" opacity=".7">SET GOAL</text>`;
+return`<svg class="gring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${m}" cy="${m}" r="${R}" fill="none" stroke="rgba(120,130,190,.18)" stroke-width="${sw}" ${g?'':'stroke-dasharray="4 6"'}/>${arcs}${labels}${ovr(p,R,sw,m,mini)}${t}</svg>`};
 const ring=()=>{const g=goal(),list=segs(),sum=list.reduce((a,s)=>a+s.v,0),mini=$('#goalMini'),el=$('#goalWrap');
 if(mini){mini.innerHTML=svg(80,9,g,list,sum,1);mini.onclick=()=>show(g?'analytics':'settings')}
 if(!el)return;const rem=Math.max(0,g-sum),done=g&&sum>=g;
 const rows=list.filter(s=>s.v>0).sort((a,b)=>b.v-a.v).map(s=>`<div class="gLeg"><i style="background:${s.c}"></i><span>${s.n}</span><b>${money(s.v)}</b><em>${Math.round(s.v/sum*100)}%</em></div>`).join('')||'<div class="goalHint">No sales yet today — each product will color the ring.</div>';
-el.innerHTML=`${svg(136,15,g,list,sum,0)}<div class="gSide"><div class="gHead"><b>Daily Goal</b>${g?`<span class="gBadge ${done?'ok':''}">${done?'🎉 Reached':money(rem)+' to go'}</span>`:''}</div><div class="small">${g?money(sum)+' / '+money(g)+' AFN':'Set a target in More → Daily Sales Goal'}</div><div class="gLegend">${rows}</div></div>`};
+el.innerHTML=`${svg(136,15,g,list,sum,0)}<div class="gSide"><div class="gHead"><b>Daily Goal</b>${g?`<span class="gBadge ${done?'ok':''}">${sum>g?'🎉 +'+money(sum-g)+' over':done?'🎉 Reached':money(rem)+' to go'}</span>`:''}</div><div class="small">${g?money(sum)+' / '+money(g)+' AFN':'Set a target in More → Daily Sales Goal'}</div><div class="gLegend">${rows}</div></div>`};
 window.saveGoal=()=>{localStorage.setItem(GK,+$('#goalInput').value||0);ring();flashToast('🎯 Goal saved')};
 const ts=$('#totalSales');if(ts)new MutationObserver(ring).observe(ts,{childList:true,characterData:true,subtree:true});ring();
 }catch(err){console.warn('pro-ui',err)}})();
+</script>
+<script id="pro-ui-js2">(function(){try{
+const $=s=>document.querySelector(s),LK='starshop_editlog_v1';
+let log=[];try{log=JSON.parse(localStorage.getItem(LK))||[]}catch(e){}
+const PN={soap:'Soap',wasleen:'Wasleen',shampoo:'Shampoo',surf:'Surf',other:'Others',farm:'Farm'},FL={ap:'A price',sp:'S price',lit:'Litre',kg:'Kg'};
+const ago=t=>{const s=(Date.now()-t)/1000;if(s<45)return'just now';if(s<3600)return Math.round(s/60)+' min ago';const d=new Date(t),tm=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return new Date().toDateString()===d.toDateString()?'today '+tm:d.toLocaleDateString([],{day:'numeric',month:'short'})+' '+tm};
+const paint=()=>{const b=$('#editBar'),l=$('#editLog');if(!b)return;const e=log[0];
+b.innerHTML=e?`<span>✏️</span><b>Last edit</b><span class="txt">${e.x}</span><em>${ago(e.t)}</em><i>▾</i>`:'<span>✏️</span><b>No edits yet</b><span class="txt">Your entries will be listed here</span><i>▾</i>';
+l.innerHTML=log.slice(0,20).map(x=>`<div class="elRow"><span>${x.x}</span><em>${ago(x.t)}</em></div>`).join('')||'<div class="elRow"><span>Nothing yet</span></div>'};
+const add=(k,x)=>{const n=Date.now(),f=log[0];if(f&&f.k===k&&n-f.t<15000){f.t=n;f.x=x}else log.unshift({t:n,k,x});log=log.slice(0,60);try{localStorage.setItem(LK,JSON.stringify(log))}catch(e){}paint()};
+const h=$('header.hero');if(h){h.insertAdjacentHTML('afterend','<div class="glass editBar" id="editBar" onclick="toggleEditLog()"></div><div class="editLog" id="editLog" hidden></div>');paint();setInterval(paint,30000)}
+window.toggleEditLog=()=>{const l=$('#editLog');l.hidden=!l.hidden};
+const sr=window.setRow;window.setRow=function(t,i,f,v){const r=sr.apply(this,arguments);try{let n=PN[t]||t,row=i+1;if(t==='shampoo'){const a=state.rowCounts.shampooA;n=i<a?'Shampoo 1':'Shampoo 2';row=i<a?i+1:i-a+1}add(t+i+f,`${n} · row ${row} · ${FL[f]||f} ${v===''?'cleared':v}`)}catch(e){}return r};
+['A','B'].forEach(z=>{const q=window['quickAddShampoo'+z];if(q)window['quickAddShampoo'+z]=function(){const r=q.apply(this,arguments);add('qa'+Date.now(),`Shampoo ${z==='A'?1:2} · quick add 10 L`);return r}});
+const cd=window.closeDay;window.closeDay=async function(){const n=JSON.stringify(state.history).length;const r=await cd.apply(this,arguments);if(JSON.stringify(state.history).length!==n)add('day'+Date.now(),'Day saved to history');return r};
+/* shampoo liters + wasleen kg totals */
+const fm=n=>(Math.round(n*100)/100).toString(),qt=()=>{let a=0,b=0,k=0;const nA=state.rowCounts.shampooA||0;(state.rows.shampoo||[]).forEach((r,i)=>{const v=+(r&&r.lit)||0;i<nA?a+=v:b+=v});(state.rows.wasleen||[]).forEach(r=>k+=+(r&&r.kg)||0);
+const s=$('#shampooLit'),w=$('#wasleenKg');if(s)s.textContent=`Table 1: ${fm(a)} L · Table 2: ${fm(b)} L`;if(w)w.textContent=`${fm(k)} kg`};
+const c1=window.calc;window.calc=function(){const r=c1.apply(this,arguments);qt();return r};qt();
+}catch(err){console.warn('pro-ui2',err)}})();
 </script>
 </body></html>

@@ -1,4 +1,4 @@
-const CACHE = 'star-shop-v45';
+const CACHE = 'star-shop-v42';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon-192.png', './app-icon-180.png', './app-icon-192.png', './app-icon-512.png', './icon-512.png', './logo-badge.png',
   'https://cdnjs.cloudflare.com/ajax/libs/firebase/12.16.0/firebase-app-compat.js',
@@ -22,10 +22,6 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  if (e.request.mode === 'navigate' || e.request.url.endsWith('index.html')) {
-    e.respondWith(fetch(e.request).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return res; }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
-    return;
-  }
   e.respondWith(
     caches.match(e.request).then(cached => {
       const fetchPromise = fetch(e.request).then(res => {
