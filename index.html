@@ -447,6 +447,10 @@ input,select{border-radius:10px}
 .elRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:12.5px;font-weight:600}.elRow+.elRow{border-top:1px solid var(--sep)}
 .qtyLine{font-weight:700;color:var(--text2)}
 </style>
+<style id="pro-ui4">.qtyBox{margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--tableRowBg);border:1px solid var(--sep)}
+.qHead{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:4px}
+.qRow{display:flex;justify-content:space-between;padding:8px 0;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}.qRow+.qRow{border-top:1px solid var(--sep)}.qRow.tot b{color:var(--blue)}
+</style>
 </head>
 <body>
 <div id="splash"><img src="logo-badge.png" alt=""><b>STAR SHOP</b><i></i></div>
@@ -1731,9 +1735,20 @@ const sr=window.setRow;window.setRow=function(t,i,f,v){const r=sr.apply(this,arg
 ['A','B'].forEach(z=>{const q=window['quickAddShampoo'+z];if(q)window['quickAddShampoo'+z]=function(){const r=q.apply(this,arguments);add('qa'+Date.now(),`Shampoo ${z==='A'?1:2} · quick add 10 L`);return r}});
 const cd=window.closeDay;window.closeDay=async function(){const n=JSON.stringify(state.history).length;const r=await cd.apply(this,arguments);if(JSON.stringify(state.history).length!==n)add('day'+Date.now(),'Day saved to history');return r};
 /* shampoo liters + wasleen kg totals */
-const fm=n=>(Math.round(n*100)/100).toString(),qt=()=>{let a=0,b=0,k=0;const nA=state.rowCounts.shampooA||0;(state.rows.shampoo||[]).forEach((r,i)=>{const v=+(r&&r.lit)||0;i<nA?a+=v:b+=v});(state.rows.wasleen||[]).forEach(r=>k+=+(r&&r.kg)||0);
+const fm=n=>(Math.round(n*100)/100).toString(),qt=()=>{let a=0,b=0,k=0;const nA=state.rowCounts.shampooA||0;Object.keys(state.rows.shampoo||{}).forEach(x=>{const i=+x,r=state.rows.shampoo[x],v=+(r&&r.lit)||0;i<nA?a+=v:b+=v});Object.keys(state.rows.wasleen||{}).forEach(x=>{const r=state.rows.wasleen[x];k+=+(r&&r.kg)||0});
 const s=$('#shampooLit'),w=$('#wasleenKg');if(s)s.textContent=`Table 1: ${fm(a)} L · Table 2: ${fm(b)} L`;if(w)w.textContent=`${fm(k)} kg`};
-const c1=window.calc;window.calc=function(){const r=c1.apply(this,arguments);qt();return r};qt();
+const c1=window.calc;window.calc=function(){const r=c1.apply(this,arguments);try{qt()}catch(e){}return r};try{qt()}catch(e){}
 }catch(err){console.warn('pro-ui2',err)}})();
+</script>
+<script id="pro-ui-js3">(function(){try{
+const $=s=>document.querySelector(s),fm=n=>(Math.round(n*100)/100).toString();
+const d0=window.detail;
+window.detail=function(i){d0.apply(this,arguments);try{
+const d=state.history[i],p=(d&&d.summary&&d.summary.products)||{},a=+(p.shampoo10&&p.shampoo10[0])||0,b=+(p.shampoo6&&p.shampoo6[0])||0,k=+(p.wasleen&&p.wasleen[0])||0;
+document.querySelectorAll('#detail table tr').forEach(r=>{const c=r.cells;if(c.length>1){const n=c[0].textContent.trim();if(n==='Shampoo')c[1].textContent+=' L';if(n==='Wasleen')c[1].textContent+=' kg'}});
+const box=`<div class="qtyBox"><div class="qHead">Quantities that day</div><div class="qRow"><span>Shampoo — table 1</span><b>${fm(a)} L</b></div><div class="qRow"><span>Shampoo — table 2</span><b>${fm(b)} L</b></div><div class="qRow tot"><span>Shampoo total</span><b>${fm(a+b)} L</b></div><div class="qRow"><span>Wasleen</span><b>${fm(k)} kg</b></div></div>`;
+const s=$('#detail .section');if(!s)return;const sh=s.querySelector('[onclick^="shareDay"]');
+if(sh)sh.insertAdjacentHTML('beforebegin',box);else s.insertAdjacentHTML('beforeend',box)}catch(e){}};
+}catch(err){console.warn('pro-ui3',err)}})();
 </script>
 </body></html>
