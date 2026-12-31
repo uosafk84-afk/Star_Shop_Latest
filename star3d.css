@@ -1,0 +1,43 @@
+.s3{display:block;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(20,40,110,.28))}
+.iconBadge.s3badge{background:none!important;box-shadow:none!important;overflow:visible}
+.s3badge .s3{width:135%;height:135%;max-width:none;margin:-17%}
+.s3h{display:inline-block;width:34px;height:34px;vertical-align:middle;margin-right:6px}
+.s3buddy{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 14px;margin:0 0 12px;cursor:pointer;color:var(--text);font:inherit;border:1px solid var(--glassBorder);border-radius:22px}
+#s3pose .s3{width:88px;height:88px;animation:s3float 3.6s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(40,140,255,.55))}
+.s3say b{display:block;font-size:16px}.s3say small{color:var(--text2);font-size:13px;font-weight:600}
+.s3splash{width:150px;height:150px;animation:s3float 1.6s ease-in-out infinite}
+.s3load{display:flex;gap:18px;align-items:flex-end}.s3load .s3{width:44px;height:44px}
+.s3bounce{animation:s3bounce .8s cubic-bezier(.3,0,.5,1) infinite alternate}
+.s3spin{display:inline-block;width:56px;height:56px;background-size:1600% 100%;animation:s3spin 1.4s steps(16,jump-none) infinite}
+.s3spin{animation-timing-function:steps(15)}
+#s3deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+#s3deco img{position:absolute;opacity:.7;animation:s3float 7s ease-in-out infinite}
+#s3deco i{position:absolute;bottom:-40px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,rgba(90,180,255,.35) 45%,rgba(40,120,255,.18));animation:s3rise linear infinite}
+#s3deco i.drop{border-radius:0 50% 50% 50%;rotate:45deg}
+#s3deco b{position:absolute;left:-50%;bottom:-34px;width:200%;height:80px;opacity:.16;background:radial-gradient(60px 40px at 50% 100%,#1d8bff 98%,transparent) repeat-x 0 100%/90px 100%;animation:s3wave 8s linear infinite}
+.s3party{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden;animation:s3fade .25s;transition:opacity .45s}
+.s3party.out{opacity:0}
+.s3stage{position:absolute;left:50%;top:44%;translate:-50% -50%;width:280px;text-align:center;animation:s3pop .7s cubic-bezier(.2,1.6,.4,1)}
+.s3stage .hero{width:210px;height:210px;margin:auto}
+.s3stage .top{display:block;margin:0 auto -18px;width:90px;height:90px}
+.s3ribbon{display:inline-block;margin-top:4px;padding:10px 26px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#0b3fb8,#1d8bff);border:3px solid #ffc933;box-shadow:0 14px 30px -10px rgba(0,30,100,.6)}
+.s3ribbon b{display:block;font-size:21px}.s3ribbon small{font-weight:700;opacity:.9}
+.s3party .side{position:absolute;width:64px;top:-24px;animation:s3float 2s ease-in-out infinite}.s3party .side.l{left:-6px}.s3party .side.r{right:-6px}
+.s3party .fall{position:absolute;top:-60px;animation:s3fall ease-in both}
+.s3party u{position:absolute;top:-30px;width:8px;height:12px;animation:s3fall linear both}
+.s3party u.rib{width:6px;height:30px;border-radius:6px}
+.s3party s{position:absolute;width:7px;height:7px;border-radius:50%;opacity:0;animation:s3boom 1.3s ease-out 2}
+.s3jump{position:fixed;right:14px;bottom:110px;width:76px;z-index:250;pointer-events:none;animation:s3jump 1.3s ease-out both;filter:drop-shadow(0 8px 10px rgba(20,40,110,.35))}
+.s3empty{width:120px;height:120px;margin:0 auto}
+@keyframes s3float{50%{transform:translateY(-6px)}}
+@keyframes s3bounce{to{transform:translateY(-16px)}}
+@keyframes s3spin{to{background-position:100% 0}}
+@keyframes s3rise{to{transform:translate(20px,-115vh)}}
+@keyframes s3wave{to{transform:translateX(90px)}}
+@keyframes s3fade{from{opacity:0}}
+@keyframes s3pop{from{scale:.3}}
+@keyframes s3fall{to{transform:translateY(112vh) rotate(540deg)}}
+@keyframes s3boom{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}100%{opacity:0;transform:rotate(var(--a)) translateX(90px) scale(.3)}}
+@keyframes s3jump{0%{transform:translateY(60px) scale(.4);opacity:0}30%{transform:translateY(-46px);opacity:1}55%{transform:translateY(0)}70%{transform:translateY(-16px)}85%{transform:translateY(0);opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#s3deco,.s3jump{display:none}.s3,.s3spin,.s3stage{animation:none!important}}
+#splash img.s3{border-radius:0;box-shadow:none;background:none}#splash img.s3splash{width:160px;height:160px;animation:s3float 1.6s ease-in-out infinite}#splash img.s3bounce{width:52px;height:52px;animation:s3bounce .8s ease-in-out infinite alternate}

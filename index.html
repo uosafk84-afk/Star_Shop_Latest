@@ -471,6 +471,7 @@ input,select{border-radius:10px}
 :root[data-kit="4"] .app::after{background:repeating-linear-gradient(135deg,var(--text) 0 1px,transparent 1px 16px);opacity:.05}
 :root[data-kit="4"] .section{border-top:3px solid var(--blue)}
 </style>
+<link rel="stylesheet" href="star3d.css">
 </head>
 <body>
 <div id="splash"><img src="logo-badge.png" alt=""><b>STAR SHOP</b><i></i></div>
@@ -1877,4 +1878,5 @@ const as=window.applySkin;if(as)window.applySkin=function(){const r=as.apply(thi
 apply();setInterval(()=>{if(pref()==='auto'&&dayKey()!==curDay)apply()},60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&pref()==='auto'&&dayKey()!==curDay)apply()});
 }catch(err){console.warn('pro-ui7',err)}})();
 </script>
+<script src="star3d.js"></script>
 </body></html>
