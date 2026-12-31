@@ -1,6 +1,6 @@
-const CACHE = 'star-shop-v54';
+const CACHE = 'star-shop-v55';
 const ASSETS = [
-  './', './index.html', './manifest.json', './icon-192.png', './app-icon-180.png', './app-icon-192.png', './app-icon-512.png', './icon-512.png', './logo-badge.png', './star3d.js', './star3d.css',
+  './', './index.html', './manifest.json', './icon-192.png', './app-icon-180.png', './app-icon-192.png', './app-icon-512.png', './icon-512.png', './logo-badge.png', './star3d.js?v=55', './star3d.css',
   'https://cdnjs.cloudflare.com/ajax/libs/firebase/12.16.0/firebase-app-compat.js',
   'https://cdnjs.cloudflare.com/ajax/libs/firebase/12.16.0/firebase-firestore-compat.js',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
@@ -8,7 +8,7 @@ const ASSETS = [
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(
-    ASSETS.map(url => fetch(url, {mode:'cors'}).then(res => res.ok ? c.put(url, res) : null).catch(()=>{}))
+    ASSETS.map(url => fetch(url, {mode:'cors', cache:'reload'}).then(res => res.ok ? c.put(url, res) : null).catch(()=>{}))
   )));
   self.skipWaiting();
 });
