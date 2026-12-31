@@ -90,9 +90,9 @@ const st=document.createElement('style');st.textContent=`.ysf{position:fixed;z-i
 let box,el,img,say,t1,t2,t3,arrive=0,peeks=0;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const order=e=>/setRow\(.*'(sp|kg|lit)'/.test(e&&e.getAttribute&&e.getAttribute('oninput')||'');
-let busy=false,home=null,raf,lastTap=0;try{home=JSON.parse(localStorage.getItem('yousaf_home'))}catch(e){}
+let iv,fleeing=false,teases=[],busy=false,home=null,raf,lastTap=0;try{home=JSON.parse(localStorage.getItem('yousaf_home'))}catch(e){}
 function spot(r){if(home)return{x:home.x*(innerWidth-100),y:home.y*(innerHeight-120),right:home.x>.5};const right=r.left+r.width/2<innerWidth/2;return{x:Math.max(2,Math.min(innerWidth-102,right?r.right-12:r.left-88)),y:r.top>130?r.top-105:r.bottom+4,right}}
-function gone(){busy=false;cancelAnimationFrame(raf);clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);if(box)box.remove();box=el=null}
+function gone(){endRun();busy=false;cancelAnimationFrame(raf);clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);if(box)box.remove();box=el=null}
 function pose(k,text){img.src=A[k];say.textContent=text}
 function come(target,rect){if(box&&(el===target||el.getAttribute&&el.getAttribute('oninput')===(target.getAttribute&&target.getAttribute('oninput')))){el=target;return}gone();el=target;const p=spot(rect||target.getBoundingClientRect());
 document.querySelectorAll('.rbx').forEach(e=>e.style.display='none');
@@ -117,7 +117,7 @@ document.addEventListener('scroll',()=>{if(!box||!el.isConnected||el===document.
 const css2=document.createElement('style');css2.textContent=`.ysf img{pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-drag:none;user-select:none}
 .ysf u{position:absolute;top:58px;text-decoration:none;font-size:18px;animation:ystear .6s linear infinite;z-index:3}@keyframes ystear{to{transform:translate(var(--d),55px);opacity:0}}
 @keyframes yscry{0%,100%{transform:scale(.85,.75) rotate(-8deg)}50%{transform:scale(.9,.8) rotate(8deg)}}@keyframes ysdizzy{to{transform:rotate(360deg)}}`;document.head.appendChild(css2);
-const calmDown=()=>{if(!box)return;box.querySelectorAll('u').forEach(x=>x.remove());img.style.animation=img.style.filter=img.style.scale=img.style.rotate='';busy=false;pose('walk','Boss is back 😎')};
+const calmDown=()=>{endRun();if(!box)return;box.querySelectorAll('u').forEach(x=>x.remove());img.style.animation=img.style.filter=img.style.scale=img.style.rotate='';busy=false;pose('walk','Boss is back 😎')};
 function feel(art,text,anim,ms){busy=true;clearTimeout(t3);box.classList.remove('walk');box.querySelectorAll('u').forEach(x=>x.remove());img.style.filter='';pose(art,text);img.style.animation=calm?'':anim;t3=setTimeout(calmDown,ms)}
 function tears(n,icon){for(let i=0;i<n;i++){const u=document.createElement('u');u.textContent=icon;u.style.left=(i%2?62:22)+'px';u.style.setProperty('--d',(i%2?1:-1)*(12+i*4)+'px');u.style.animationDelay=i*.13+'s';box.appendChild(u)}}
 function hurt(hit){if(hit<.5)return feel('b','Hehe, again! 😄','ysm .5s 4',2200);
@@ -125,8 +125,13 @@ if(hit<1.6){feel('s','Ouch! That hurt 🥺','yscry .4s 7',3000);return tears(2,'
 feel('s','Dizzy… 😵','ysdizzy .4s linear 3',5600);t3=setTimeout(()=>{if(!box)return;pose('s','WAAAH! So painful! 😭');img.style.animation=calm?'':'yscry .25s 18';img.style.filter='hue-rotate(-12deg) brightness(.92)';tears(6,'💧');t3=setTimeout(calmDown,4400)},1200)}
 const put=(x,y)=>{box.style.left=Math.max(0,Math.min(innerWidth-100,x))+'px';box.style.top=Math.max(0,Math.min(innerHeight-120,y))+'px'};
 function keep(){home={x:parseFloat(box.style.left)/(innerWidth-100),y:parseFloat(box.style.top)/(innerHeight-120)};try{localStorage.setItem('yousaf_home',JSON.stringify(home))}catch(e){}}
+function endRun(){clearInterval(iv);fleeing=false;if(box&&!box.classList.contains('walk'))box.style.transition=''}
+function dodge(){if(!box)return;const r=box.getBoundingClientRect();let x,y,n=0;do{x=Math.random()*(innerWidth-100);y=Math.random()*(innerHeight-200)}while(Math.hypot(x-r.left,y-r.top)<150&&++n<20);box.style.transition='left .35s,top .35s';put(x,y)}
+function run(){fleeing=true;teases=[];feel('b','Can’t catch me! 😜','yswalk .25s linear infinite',12000);dodge();iv=setInterval(dodge,900)}
+document.addEventListener('pointerdown',e=>{if(!fleeing||!box||e.target===img)return;const r=box.getBoundingClientRect();if(Math.hypot(e.clientX-r.left-50,e.clientY-r.top-60)<110)dodge()},true);
 function drag(im){let trail=null,dx,dy,moved;
-im.addEventListener('pointerdown',e=>{e.preventDefault();im.setPointerCapture(e.pointerId);cancelAnimationFrame(raf);clearTimeout(t1);clearTimeout(t2);
+im.addEventListener('pointerdown',e=>{e.preventDefault();if(fleeing)return dodge();
+const now=Date.now();teases=teases.filter(t=>now-t<12000);teases.push(now);if(teases.length>=5)return run();im.setPointerCapture(e.pointerId);cancelAnimationFrame(raf);clearTimeout(t1);clearTimeout(t2);
 const r=box.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;moved=false;trail=[[e.clientX,e.clientY,e.timeStamp]];box.style.transition='none';put(r.left,r.top)});
 im.addEventListener('pointermove',e=>{if(!trail)return;if(!moved&&Math.hypot(e.clientX-trail[0][0],e.clientY-trail[0][1])<8)return;
 if(!moved){moved=true;feel('look','Wheee! 😲','ysm .4s infinite',60000)}trail.push([e.clientX,e.clientY,e.timeStamp]);put(e.clientX-dx,e.clientY-dy)});
@@ -151,4 +156,4 @@ shut();
 for(const[n,v]of[['quickAddShampooA',60],['quickAddShampooB',100]]){const f=window[n];if(f)window[n]=function(){const b=document.activeElement,rc=b&&b!==document.body?b.getBoundingClientRect():new DOMRect(innerWidth/2,innerHeight/2,0,0),r=f.apply(this,arguments);gone();come(document.body,rc);later(v);return r}}
 })();
 
-setTimeout(()=>window.flashToast&&window.flashToast('Yousaf update 6 ready'),1500);
+setTimeout(()=>window.flashToast&&window.flashToast('Yousaf update 7 ready'),1500);
