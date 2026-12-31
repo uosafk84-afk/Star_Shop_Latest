@@ -451,6 +451,26 @@ input,select{border-radius:10px}
 .qHead{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:4px}
 .qRow{display:flex;justify-content:space-between;padding:8px 0;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}.qRow+.qRow{border-top:1px solid var(--sep)}.qRow.tot b{color:var(--blue)}
 </style>
+<style id="pro-ui5">.hDay{font-size:13px;font-weight:800;color:var(--blue);margin-bottom:2px}</style>
+<style id="pro-ui6">.dateWarn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:16px;margin:0 0 12px;background:rgba(255,159,67,.16);border:1px solid rgba(255,159,67,.55);font-size:12.5px;font-weight:600}.dateWarn[hidden]{display:none}.dateWarn span{flex:1;line-height:1.35}.dateWarn button{white-space:nowrap;padding:8px 12px}</style>
+<style id="pro-ui7">.histTools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.histTools button{flex:1;padding:10px 8px;font-size:13px;font-weight:700}
+.trashPanel{padding:12px 14px;margin-bottom:12px}.trashPanel[hidden]{display:none}.trHead{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px}
+.trRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--sep)}.tagWarn{color:#c27a00;font-weight:800}:root[data-theme=dark] .tagWarn{color:#ffbf5e}
+.amtL{display:block;text-align:left;font-size:12px;font-weight:700;color:var(--text2);margin:10px 0 4px}.amtIn{max-width:none!important;width:100%;height:40px;border-radius:12px;padding:0 12px;font-size:16px;box-sizing:border-box}.amtNet{margin-top:12px;font-weight:800;text-align:left}
+</style>
+<style id="pro-ui8">.dsDotRow{display:flex;justify-content:flex-end;margin:-4px 0 4px}.dsDot{width:36px;height:36px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.dsDot::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--grad);box-shadow:0 0 8px var(--glow)}#dsPanel[hidden]{display:none}.dsToday{font-size:14px;font-weight:700}.dsToday span{display:block;font-size:12px;color:var(--text2);font-weight:600;margin-top:2px}
+.dsGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}.dsSw{aspect-ratio:1;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:0 6px 12px -6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .15s}
+.dsSw:active{transform:scale(.9)}.dsSw.active{border-color:var(--text);transform:scale(1.12);box-shadow:0 0 0 3px var(--glass),0 8px 16px -6px rgba(0,0,0,.5)}
+:root[data-kit="1"] .glass{border-radius:30px}:root[data-kit="1"] body::before{animation:none}:root[data-kit="1"] .prodTabBtn{border-radius:22px}
+:root[data-kit="2"] .glass,:root[data-kit="2"] .card,:root[data-kit="2"] .hCard{border-radius:12px}
+:root[data-kit="2"] .glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--tableRowBg)}
+:root[data-kit="2"] header.hero{border-radius:16px;background:linear-gradient(var(--tableRowBg),var(--tableRowBg)) padding-box,var(--grad) border-box}
+:root[data-kit="2"] .prodTabBtn,:root[data-kit="2"] .dock button{border-radius:10px}
+:root[data-kit="3"] .app::after,:root[data-kit="4"] .app::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+:root[data-kit="3"] .app::after{background:radial-gradient(var(--text) 1px,transparent 1.6px) 0 0/20px 20px;opacity:.07}
+:root[data-kit="4"] .app::after{background:repeating-linear-gradient(135deg,var(--text) 0 1px,transparent 1px 16px);opacity:.05}
+:root[data-kit="4"] .section{border-top:3px solid var(--blue)}
+</style>
 </head>
 <body>
 <div id="splash"><img src="logo-badge.png" alt=""><b>STAR SHOP</b><i></i></div>
@@ -857,14 +877,16 @@ async function initFirebaseSync(){
         }
       }
     },()=>{});
-    window.addEventListener('online',()=>{setSyncBadge('☁️ Synced','online');pushHistoryToCloud();});
+    window.addEventListener('online',()=>{setSyncBadge('☁️ Synced','online');pushHistoryToCloud(true);});
     window.addEventListener('offline',()=>setSyncBadge('📴 Offline (will sync)','offline'));
   }catch(e){setSyncBadge('📴 Local only','offline')}
 }
-function pushHistoryToCloud(){
+let _lastH=null,_lastS=null;
+function pushHistoryToCloud(force){
   if(fbReady && db && !applyingRemote){
-    db.collection('shopData').doc('history').set({history:state.history}).catch(()=>{});
-    db.collection('shopData').doc('settings').set(settings).catch(()=>{});
+    const hs=JSON.stringify(state.history),ss=JSON.stringify(settings);
+    if(force===true||hs!==_lastH){ _lastH=hs; db.collection('shopData').doc('history').set({history:state.history}).catch(()=>{}); }
+    if(force===true||ss!==_lastS){ _lastS=ss; db.collection('shopData').doc('settings').set(settings).catch(()=>{}); }
   }
 }
 let settings={soap:0,surf:0,wasleen:57,sh10:5,sh6:8,rent:0};
@@ -984,6 +1006,7 @@ async function init(){
     if(sRaw) settings=JSON.parse(sRaw);
     if(stRaw) state=JSON.parse(stRaw);
   }catch(e){}
+  _lastH=JSON.stringify(state.history);_lastS=JSON.stringify(settings);
   ensureRowCounts();
   render();
   applyLockUI();
@@ -1180,7 +1203,7 @@ function renderHistory(){let h='';[...state.history].reverse().forEach((d)=>{let
 async function deleteHistoryDay(idx){
   let d=state.history[idx];
   if(!d) return;
-  let ok=await appConfirm(`Delete this saved day?\n\n${d.date}\nSales: ${money(d.summary.totalSales)} AFN   Profit: ${money(d.summary.netProfit)} AFN\n\nThis cannot be undone.`);
+  let ok=await appConfirm(`Delete this saved day?\n\n${d.date}\nSales: ${money(d.summary.totalSales)} AFN   Profit: ${money(d.summary.netProfit)} AFN\n\nIt will be kept in Trash for 30 days.`);
   if(!ok) return;
   state.history.splice(idx,1);
   await manualSave();
@@ -1690,8 +1713,9 @@ window.closeDay=async function(){inClose=true;try{return await cd.apply(this,arg
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const filt=()=>{const q=($('#histSearch')||{value:''}).value.toLowerCase();document.querySelectorAll('#historyList .hCard').forEach(e=>e.style.display=e.textContent.toLowerCase().includes(q)||e.dataset.d.includes(q)?'':'none')};
 window.filterHistory=filt;
-window.renderHistory=function(){const h=[...state.history].reverse().map(d=>{const i=state.history.findIndex(x=>x.date===d.date),[y,m,dd]=(d.date||'').split('-'),s=d.summary||{};
-return`<div class="hCard" data-d="${d.date}"><div class="hDate"><b>${dd||'--'}</b><span>${M[+m-1]||''} ${y||''}</span></div><div class="hInfo"><div class="hRow"><span>Sales</span><strong>${money(s.totalSales)} AFN</strong></div><div class="hRow"><span>Profit</span><strong class="profitVal">${money(s.netProfit)} AFN</strong></div><div class="hMeta">${s.count} entries${d.imported?' · imported':''}</div></div><div class="hAct"><button type="button" class="secondaryBtn" onclick="detail(${i})">View</button><button type="button" class="dangerBtn" onclick="deleteHistoryDay(${i})">Delete</button></div></div>`}).join('');
+const dn=s=>{const q=(s||'').split(' ')[0].split('-').map(Number);return q[0]&&q[1]&&q[2]?new Date(q[0],q[1]-1,q[2]).toLocaleDateString('en-US',{weekday:'long'}):''};
+window.renderHistory=function(){const h=[...state.history].reverse().map(d=>{const i=state.history.findIndex(x=>x.date===d.date),[y,m,dd]=(d.date||'').split(' ')[0].split('-'),s=d.summary||{};
+return`<div class="hCard" data-d="${d.date}"><div class="hDate"><b>${dd||'--'}</b><span>${M[+m-1]||''} ${y||''}</span></div><div class="hInfo"><div class="hDay">${dn(d.date)}</div><div class="hRow"><span>Sales</span><strong>${money(s.totalSales)} AFN</strong></div><div class="hRow"><span>Profit</span><strong class="profitVal">${money(s.netProfit)} AFN</strong></div><div class="hMeta">${s.count} entries${d.imported?' · imported':''}${d.auto?' · <span class="tagWarn">Not entered · rent −'+d.rent+'</span>':''}${d.manual?' · added manually':''}${d.conflictBackup?' · <span class="tagWarn">repeated date</span>':''}</div></div><div class="hAct"><button type="button" class="secondaryBtn" onclick="detail(${i})">View</button>${(d.auto||d.manual)?`<button type="button" class="secondaryBtn" onclick="editDayAmounts(${i})">Fill</button>`:''}<button type="button" class="dangerBtn" onclick="deleteHistoryDay(${i})">Delete</button></div></div>`}).join('');
 $('#historyList').innerHTML=h||'<div class="empty">📭 No saved days yet.<br>Save your first day and it appears here.</div>';filt()};
 const hs=$('#historyList');if(hs&&!$('#histSearch'))hs.insertAdjacentHTML('beforebegin','<input id="histSearch" class="search" placeholder="🔍 Search by date (e.g. 2026-09)" oninput="filterHistory()">');
 /* share a saved day */
@@ -1746,9 +1770,111 @@ const d0=window.detail;
 window.detail=function(i){d0.apply(this,arguments);try{
 const d=state.history[i],p=(d&&d.summary&&d.summary.products)||{},a=+(p.shampoo10&&p.shampoo10[0])||0,b=+(p.shampoo6&&p.shampoo6[0])||0,k=+(p.wasleen&&p.wasleen[0])||0;
 document.querySelectorAll('#detail table tr').forEach(r=>{const c=r.cells;if(c.length>1){const n=c[0].textContent.trim();if(n==='Shampoo')c[1].textContent+=' L';if(n==='Wasleen')c[1].textContent+=' kg'}});
+const h2=$('#detail h2');if(h2&&d){const q=(d.date||'').split(' ')[0].split('-').map(Number);if(q[0]&&q[1]&&q[2]){const n=new Date(q[0],q[1]-1,q[2]).toLocaleDateString('en-US',{weekday:'long'});if(!h2.textContent.startsWith(n))h2.textContent=n+' · '+h2.textContent}}
 const box=`<div class="qtyBox"><div class="qHead">Quantities that day</div><div class="qRow"><span>Shampoo — table 1</span><b>${fm(a)} L</b></div><div class="qRow"><span>Shampoo — table 2</span><b>${fm(b)} L</b></div><div class="qRow tot"><span>Shampoo total</span><b>${fm(a+b)} L</b></div><div class="qRow"><span>Wasleen</span><b>${fm(k)} kg</b></div></div>`;
 const s=$('#detail .section');if(!s)return;const sh=s.querySelector('[onclick^="shareDay"]');
 if(sh)sh.insertAdjacentHTML('beforebegin',box);else s.insertAdjacentHTML('beforeend',box)}catch(e){}};
 }catch(err){console.warn('pro-ui3',err)}})();
+</script>
+<script id="pro-ui-js4">(function(){try{const mh=window.mergeHistory;if(mh)window.mergeHistory=function(r){const res=mh.apply(this,arguments);try{if(state.history.some(d=>!(r||[]).some(x=>x.date===d.date)))setTimeout(()=>pushHistoryToCloud(true),0)}catch(e){}return res}}catch(e){}})();</script>
+<script id="pro-ui-js5">(function(){try{
+const $=s=>document.querySelector(s);
+const nm=s=>{const q=(s||'').split(' ')[0].split('-').map(Number);return q[0]?new Date(q[0],q[1]-1,q[2]).toLocaleDateString('en-US',{weekday:'long'})+' '+s:s};
+const bar=()=>{const w=$('#dateWarn');if(!w)return;const t=today(),o=state.openDate;w.hidden=!o||o===t;if(!w.hidden)w.querySelector('span').innerHTML=`⚠️ This sheet is dated <b>${nm(o)}</b>, but today is <b>${nm(t)}</b>.`};
+const a=$('#editLog')||$('header.hero');if(a)a.insertAdjacentHTML('afterend','<div class="dateWarn" id="dateWarn" hidden><span></span><button type="button" class="primary small" onclick="useTodayDate()">Use today\'s date</button></div>');
+window.useTodayDate=()=>{state.openDate=today();markDirty();render();flashToast('📅 Sheet date set to today')};
+const r0=window.render;window.render=function(){try{if(state.openDate&&state.openDate<today()&&!hasData())state.openDate=today()}catch(e){}const r=r0.apply(this,arguments);bar();return r};
+setInterval(()=>{try{if(state.openDate<today()&&!hasData()){state.openDate=today();render()}else bar()}catch(e){}},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')try{render()}catch(e){}});
+const ask=(x,y)=>new Promise(res=>{const ov=$('#modalOverlay'),m=$('#modalMsg'),bt=$('#modalBtns');m.style.whiteSpace='pre-line';m.textContent=`This sheet is dated ${nm(x)}, but today is ${nm(y)}.\n\nWhich date should this day be saved under?`;bt.innerHTML='';
+const mk=(t,c,v)=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=()=>{ov.style.display='none';document.body.classList.remove('modalOpen');m.style.whiteSpace='';res(v)};bt.appendChild(b)};
+mk('Cancel','mbSecondary',null);mk('Sheet date','mbSecondary','sheet');mk('Today','mbPrimary','today');ov.style.display='flex';document.body.classList.add('modalOpen')});
+const cd=window.closeDay;window.closeDay=async function(){try{const t=today();if(state.openDate&&state.openDate!==t&&hasData()){const c=await ask(state.openDate,t);if(!c)return;if(c==='today'){state.openDate=t;markDirty();render()}}}catch(e){}return cd.apply(this,arguments)};
+bar();
+}catch(err){console.warn('pro-ui5',err)}})();
+</script>
+<script id="pro-ui-js6">(function(){try{
+const $=s=>document.querySelector(s),TK='starshop_trash_v1',RK='starshop_autorent_v1',DAY=864e5;
+const base=s=>(s||'').split(' ')[0],key=d=>base(d.date)+'|'+JSON.stringify(d.summary)+'|'+Number(d.expenses||0)+'|'+Number(d.rent||0);
+const fmtD=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'),parseD=s=>{const q=base(s).split('-').map(Number);return new Date(q[0],q[1]-1,q[2])},nextD=t=>new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);
+const rentDef=()=>{const v=localStorage.getItem(RK);return v===null?100:(+v||0)};
+let trash=[];try{trash=JSON.parse(localStorage.getItem(TK))||[]}catch(e){}
+const saveTrash=()=>{try{localStorage.setItem(TK,JSON.stringify(trash))}catch(e){}};
+const purge=()=>{const n=trash.length;trash=trash.filter(t=>t.at>Date.now()-30*DAY);if(trash.length!==n)saveTrash()};purge();
+const toTrash=(e,why)=>{const k=key(e);if(trash.some(t=>key(t.e)===k))return;trash.unshift({e,at:Date.now(),why});saveTrash()};
+const dedupeTrash=()=>{const seen=new Set(),n=trash.length;trash=trash.filter(t=>{const k=key(t.e);if(seen.has(k))return false;seen.add(k);return true});if(trash.length!==n)saveTrash();return n-trash.length};
+const trashDups=()=>{const seen=new Set();let c=0;trash.forEach(t=>{const k=key(t.e);seen.has(k)?c++:seen.add(k)});return c};
+const findDups=()=>{const seen=new Set(),rem=[];state.history.map((d,i)=>({d,i})).sort((a,b)=>(a.d.date.includes(' ')?1:0)-(b.d.date.includes(' ')?1:0)).forEach(({d,i})=>{const k=key(d);seen.has(k)?rem.push(i):seen.add(k)});
+const by={};state.history.forEach((d,i)=>{if(!rem.includes(i))(by[base(d.date)]=by[base(d.date)]||[]).push(i)});return{rem,diff:Object.values(by).filter(a=>a.length>1).length}};
+const choose=(msg,btns)=>new Promise(res=>{const ov=$('#modalOverlay'),m=$('#modalMsg'),bt=$('#modalBtns');m.style.whiteSpace='pre-line';m.textContent=msg;bt.innerHTML='';btns.forEach(([t,c,v])=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=()=>{ov.style.display='none';document.body.classList.remove('modalOpen');m.style.whiteSpace='';res(v)};bt.appendChild(b)});ov.style.display='flex';document.body.classList.add('modalOpen')});
+const amt=(title,v)=>new Promise(res=>{const ov=$('#modalOverlay'),m=$('#modalMsg'),bt=$('#modalBtns');m.style.whiteSpace='';
+m.innerHTML=`<div style="font-weight:800;margin-bottom:6px">${title}</div>`+[['Sales (AFN)','s'],['Profit before rent & expenses','p'],['Expenses','e'],['Rent','r']].map(([l,k])=>`<label class="amtL">${l}</label><input class="amtIn" id="amt_${k}" type="number" inputmode="decimal" value="${v[k]||''}" placeholder="0">`).join('')+'<div class="amtNet" id="amt_net"></div>';
+const val=k=>+($('#amt_'+k).value)||0,upd=()=>{$('#amt_net').textContent='Net profit: '+money(val('p')-val('e')-val('r'))+' AFN'};m.querySelectorAll('input').forEach(i=>i.oninput=upd);upd();
+bt.innerHTML='';const done=x=>{ov.style.display='none';document.body.classList.remove('modalOpen');res(x)};
+const c=document.createElement('button');c.textContent='Cancel';c.className='mbSecondary';c.onclick=()=>done(null);const o=document.createElement('button');o.textContent='Save';o.className='mbPrimary';o.onclick=()=>done({s:val('s'),p:val('p'),e:val('e'),r:val('r')});bt.append(c,o);ov.style.display='flex';document.body.classList.add('modalOpen')});
+const Z=()=>[0,0,0],mk=(s,R,man)=>({date:s,summary:{products:{soap:Z(),wasleen:Z(),shampoo10:Z(),shampoo6:Z(),surf:Z(),other:Z(),farm:Z()},totalSales:0,grossProfit:0,expenses:0,rent:R,netProfit:-R,count:0},rows:emptyRows(),expenses:0,rent:R,closedAt:new Date().toISOString(),[man?'manual':'auto']:true});
+const setAmts=(e,v)=>{e.summary.totalSales=v.s;e.summary.grossProfit=v.p;e.summary.expenses=v.e;e.summary.rent=v.r;e.summary.netProfit=v.p-v.e-v.r;e.expenses=v.e;e.rent=v.r};
+/* history tools + trash */
+const hs=$('#histSearch');if(hs)hs.insertAdjacentHTML('beforebegin','<div class="histTools"><button type="button" class="secondaryBtn" id="cleanBtn" onclick="cleanRepeats()">🧹 Clean repeated days</button><button type="button" class="secondaryBtn" id="trashBtn" onclick="showTrash()">🗑️ Trash (0)</button></div><div class="glass trashPanel" id="trashPanel" hidden></div>');
+const upd=()=>{const r=findDups().rem.length,c=$('#cleanBtn'),t=$('#trashBtn');if(c)c.textContent='🧹 Clean repeated days'+(r?` (${r})`:'');if(t)t.textContent=`🗑️ Trash (${trash.length})`};
+const drawTrash=()=>{purge();$('#trashPanel').innerHTML='<div class="trHead">Trash · items are removed automatically after 30 days</div>'+(trash.map((t,i)=>{const e=t.e,left=Math.max(1,Math.ceil((t.at+30*DAY-Date.now())/DAY));return`<div class="trRow"><div><b>${e.date}</b><div class="small">${money(e.summary.totalSales)} AFN sales · ${t.why} · ${left} day(s) left</div></div><button type="button" class="secondaryBtn" onclick="restoreTrash(${i})">Restore</button></div>`}).join('')||'<div class="empty">Trash is empty</div>');upd()};
+window.showTrash=()=>{const p=$('#trashPanel');p.hidden=!p.hidden;if(!p.hidden)drawTrash()};
+window.restoreTrash=async i=>{const t=trash[i];if(!t)return;addHistoryEntry(t.e);trash.splice(i,1);saveTrash();await manualSave();renderHistory();drawTrash()};
+window.cleanRepeats=async()=>{const{rem,diff}=findDups(),td=trashDups();
+if(!rem.length&&!td){await appAlert(diff?`No exact repeats found.\n\n${diff} date(s) have different saved versions — they were kept so nothing is lost.`:'No repeated days found. Everything is clean ✨');return}
+const ok=await appConfirm(`Found ${rem.length} repeated day(s) with exactly the same data${td?` and ${td} repeated item(s) in Trash`:''}.\n\nThe extra copies go to Trash (kept 30 days). One copy of every day stays in History.${diff?`\n\n${diff} date(s) have different versions — those are kept.`:''}\n\nClean now?`);if(!ok)return;
+rem.sort((a,b)=>b-a).forEach(i=>{const e=state.history.splice(i,1)[0];toTrash(e,'repeated day')});dedupeTrash();markDirty();await manualSave();renderHistory();if($('#trashPanel')&&!$('#trashPanel').hidden)drawTrash();flashToast('🧹 Repeated days cleaned')};
+const rh=window.renderHistory;window.renderHistory=function(){const r=rh.apply(this,arguments);try{upd()}catch(e){}return r};
+const dh=window.deleteHistoryDay;window.deleteHistoryDay=async function(i){const e=state.history[i],n=state.history.length;const r=await dh.apply(this,arguments);if(e&&state.history.length<n){toTrash(e,'deleted');upd()}return r};
+const mh=window.mergeHistory;window.mergeHistory=function(r){try{const ks=new Set(state.history.map(key));(r||[]).forEach(x=>{if(!x||!x.date||x.auto)return;const j=state.history.findIndex(d=>d.date===x.date&&d.auto);if(j>=0)state.history.splice(j,1)});r=(r||[]).filter(x=>x&&x.date&&!(x.date!==base(x.date)&&ks.has(key(x))))}catch(e){}return mh.call(this,r)};
+/* fill amounts of an unfilled / manual day */
+window.editDayAmounts=async i=>{const e=state.history[i];if(!e)return;const s=e.summary||{};const v=await amt('Fill '+e.date,{s:s.totalSales||0,p:s.grossProfit!=null?s.grossProfit:(s.netProfit||0)+(e.expenses||0)+(e.rent||0),e:e.expenses||0,r:e.rent||0});if(!v)return;
+setAmts(e,v);delete e.auto;e.manual=true;e.closedAt=new Date().toISOString();markDirty();await manualSave();renderHistory();try{if($('#analytics').classList.contains('active'))renderAnalytics()}catch(x){}};
+/* empty day: skip / rent only / add amounts */
+const cd=window.closeDay;window.closeDay=async function(){if(hasData())return cd.apply(this,arguments);const R=rentDef(),dt=state.openDate;
+const c=await choose(`${dt} has no sales.\n\nWhat do you want to do with this day?`,[['Skip','mbSecondary',null],[R?'Rent only −'+R:'Save empty','mbSecondary','rent'],['Add profit / expense','mbPrimary','add']]);if(!c)return;
+let e;if(c==='rent')e=mk(dt,R,true);else{const v=await amt('Amounts for '+dt,{s:0,p:0,e:0,r:R});if(!v)return;e=mk(dt,v.r,true);setAmts(e,v)}
+addHistoryEntry(e);render();await manualSave();await appAlert('Saved to History. You can change the amounts later with Fill.')};
+/* missed days → rent only */
+const fill=()=>{try{const R=rentDef();if(!R||!state.history.length)return;const t=parseD(today()),last=state.history.reduce((m,d)=>base(d.date)>m?base(d.date):m,'');if(!last)return;
+let from=nextD(parseD(last));const lim=new Date(t.getFullYear(),t.getMonth(),t.getDate()-31);if(from<lim)from=lim;const have=new Set(state.history.map(d=>base(d.date)));let n=0;
+for(let dt=from;dt<t;dt=nextD(dt)){const s=fmtD(dt);if(have.has(s)||(s===state.openDate&&hasData()))continue;state.history.push(mk(s,R));n++}
+if(n){state.history.sort((a,b)=>a.date<b.date?-1:1);markDirty();manualSave();if($('#history').classList.contains('active'))renderHistory();flashToast(`📅 ${n} missed day(s) saved — rent −${R} each`)}}catch(e){}};
+window.fillMissedDays=fill;setTimeout(fill,8000);setInterval(fill,300000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(fill,3000)});
+const st=$('#settings');if(st){st.insertAdjacentHTML('afterbegin','<div class="section glass"><h2>📅 Missed Days</h2><p>If a day is never entered, the app saves it by itself with this rent taken off. Later you can add the real profit or expense from History (tap Fill). Set 0 to turn this off.</p><div class="goalRow"><input id="autoRentInput" type="number" inputmode="decimal" placeholder="100"><button type="button" class="primary small" onclick="saveAutoRent()">Save</button></div></div>');$('#autoRentInput').value=rentDef()}
+window.saveAutoRent=()=>{localStorage.setItem(RK,String(+$('#autoRentInput').value||0));flashToast('📅 Saved');fill()};
+upd();
+}catch(err){console.warn('pro-ui6',err)}})();
+</script>
+<script id="pro-ui-js7">(function(){try{
+const $=s=>document.querySelector(s),DK='starshop_design_v1',DD='starshop_design_day_v1',R=document.documentElement;
+const P=[['Ruby',350,78,35],['Crimson',345,82,40],['Cherry',355,75,-30],['Coral',8,80,30],['Flame',14,88,25],['Sunset',20,90,-35],['Tangerine',26,92,28],['Apricot',32,86,-25],['Amber',38,92,30],['Honey',44,88,-30],['Gold',48,90,25],['Lemon',54,85,-40],['Citrus',62,78,35],['Lime',78,70,-30],['Pear',90,60,30],['Spring',102,62,-35],['Fern',115,48,30],['Meadow',125,58,-25],['Emerald',140,70,35],['Jade',152,64,-30],['Mint',162,62,30],['Seafoam',170,52,-25],['Teal',176,70,35],['Lagoon',183,74,-30],['Aqua',190,80,30],['Glacier',196,70,-25],['Arctic',201,75,35],['Sky',205,85,-30],['Ocean',210,88,30],['Azure',214,90,-25],['Denim',218,70,35],['Cobalt',222,88,-30],['Sapphire',226,86,30],['Royal',232,82,-25],['Indigo',238,78,35],['Twilight',244,72,-30],['Iris',252,76,30],['Violet',260,80,-25],['Amethyst',268,66,35],['Lavender',274,70,-30],['Orchid',282,62,30],['Grape',288,60,-25],['Plum',296,56,35],['Magenta',304,74,-30],['Fuchsia',312,86,30],['Berry',320,70,-25],['Raspberry',328,78,35],['Rose',336,84,-30],['Flamingo',342,88,25],['Blush',348,70,-20],['Peach',18,78,-30],['Salmon',10,76,25],['Copper',24,64,-30],['Bronze',34,56,25],['Mocha',28,38,-20],['Olive',70,42,30],['Forest',135,50,-30],['Pine',160,48,25],['Slate',215,32,-25],['Night',255,60,30]];
+const KITS=['Aurora','Soft','Sharp','Dots','Stripes'];
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const idxFor=(d=new Date())=>{const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return ((n%60)*17)%60};
+window.designForDate=s=>{const q=s.split('-').map(Number);return idxFor(new Date(q[0],q[1]-1,q[2]))};
+const pref=()=>{try{return localStorage.getItem(DK)||'auto'}catch(e){return 'auto'}};
+let cur=-1,curDay='';
+const apply=()=>{const p=pref(),auto=p==='auto',i=auto?idxFor():Math.min(59,Math.max(0,+p||0)),[nm,h,s,off]=P[i],dark=R.dataset.theme==='dark',st=R.style;
+const L=dark?64:(h>=35&&h<=115?38:(h>115&&h<=175?40:54));
+st.setProperty('--blue',`hsl(${h} ${s}% ${L}%)`);st.setProperty('--blueDark',`hsl(${h} ${s}% ${L-11}%)`);st.setProperty('--a2',`hsl(${(h+off+360)%360} ${Math.min(95,s+8)}% ${dark?68:L+6}%)`);
+st.setProperty('--grad',`linear-gradient(135deg,var(--blue),var(--a2) 60%,hsl(${(h+off*2+720)%360} 85% ${dark?68:60}%))`);st.setProperty('--glow',`hsl(${h} ${s}% ${L}% / .55)`);st.setProperty('--hue',(h-230)+'deg');
+R.setAttribute('data-kit',i%5);
+const nt=$('#dsToday');if(nt)nt.innerHTML=`<b>${auto?'Today\'s design':'Your design'}:</b> ${nm} <span>#${i+1} of 60 · ${KITS[i%5]} style</span>`;
+document.querySelectorAll('.dsSw').forEach(b=>b.classList.toggle('active',!auto&&+b.dataset.i===i));const ab=$('#dsAutoBtn');if(ab)ab.classList.toggle('active',auto);
+if(auto&&dayKey()!==localStorage.getItem(DD)){try{localStorage.setItem(DD,dayKey())}catch(e){}if(cur!==-1||true)setTimeout(()=>{try{flashToast('🎨 New design today: '+nm)}catch(e){}},1800)}
+cur=i;curDay=dayKey()};
+window.setDesign=v=>{try{localStorage.setItem(DK,String(v))}catch(e){}apply();if(v!=='auto')flashToast('🎨 '+P[v][0]+' design')};
+const st=$('#settings');
+if(st){st.insertAdjacentHTML('afterbegin','<div class="dsDotRow"><button type="button" class="dsDot" id="dsDot" aria-label="Show or hide colors" aria-expanded="false" aria-controls="dsPanel"></button></div><div class="section glass" id="dsPanel" hidden><h2>🎨 Design of the Day</h2><div class="dsToday" id="dsToday"></div><button type="button" class="themeOptBtn" id="dsAutoBtn" style="width:100%;margin:10px 0" onclick="setDesign(\'auto\')">🔄 New design every day (works offline)</button><div class="dsGrid" id="dsGrid"></div></div>');
+$('#dsGrid').innerHTML=P.map((x,i)=>`<button type="button" class="dsSw" data-i="${i}" title="${x[0]}" aria-label="${x[0]}" onclick="setDesign(${i})" style="background:linear-gradient(135deg,hsl(${x[1]} ${x[2]}% 52%),hsl(${(x[1]+x[3]+360)%360} ${Math.min(95,x[2]+8)}% 62%))"></button>`).join('');
+const dot=$('#dsDot'),panel=$('#dsPanel'),openPanel=o=>{panel.hidden=!o;dot.setAttribute('aria-expanded',o)};
+dot.onclick=()=>openPanel(panel.hidden);
+new MutationObserver(()=>{if(!st.classList.contains('active'))openPanel(false)}).observe(st,{attributes:true,attributeFilter:['class']});
+const sg=$('.skinGrid');if(sg){sg.style.display='none';if(sg.previousElementSibling)sg.previousElementSibling.style.display='none'}}
+const at=window.applyTheme;if(at)window.applyTheme=function(){const r=at.apply(this,arguments);try{apply()}catch(e){}return r};
+const as=window.applySkin;if(as)window.applySkin=function(){const r=as.apply(this,arguments);try{apply()}catch(e){}return r};
+apply();setInterval(()=>{if(pref()==='auto'&&dayKey()!==curDay)apply()},60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&pref()==='auto'&&dayKey()!==curDay)apply()});
+}catch(err){console.warn('pro-ui7',err)}})();
 </script>
 </body></html>
