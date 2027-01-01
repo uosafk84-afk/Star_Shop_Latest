@@ -7,7 +7,7 @@ const css=document.createElement('style');css.textContent=`#yStage{height:104px;
 .ysf.walk img{animation:ystep .46s ease-in-out infinite!important}
 @keyframes ystep{0%,50%,100%{translate:0 0;scale:1.04 .96}25%{translate:0 -9px;rotate:-4deg;scale:.98 1.02}75%{translate:0 -9px;rotate:4deg;scale:.98 1.02}}
 .ydust{position:fixed;z-index:255;width:10px;height:6px;border-radius:50%;background:#8fb8ff;pointer-events:none}`;document.head.appendChild(css);
-const menu=document.querySelector('.prodTabs'),stage=document.createElement('div');stage.id='yStage';stage.innerHTML='<img alt="Yusuf">';stage.firstChild.src=yusufArt.m;if(menu)menu.after(stage);
+const menu=document.querySelector('.prodTabs'),stage=document.createElement('div');stage.id='yStage';stage.innerHTML='<img alt="Yusuf">';stage.firstChild.src=yusufArt.m;
 const moved=new Map();let items=[],old=null,last=null,air=false,wasWalk=false,step=0,n=0;
 function push(x,y,force,reach){for(const e of items){if(e===document.activeElement||e.closest('.ysf'))continue;const r=e.getBoundingClientRect();if(!r.width)continue;
 const dx=r.left+r.width/2-x,dy=r.top+r.height/2-y,k=1-Math.hypot(Math.max(0,Math.abs(dx)-r.width/2),dy)/reach;if(k<=0)continue;
